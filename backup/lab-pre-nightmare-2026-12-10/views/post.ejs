@@ -1,0 +1,22 @@
+<%- include('partials/head', { pageTitle: post.title }) %>
+<article class="panel">
+  <span class="meta"><%= post.date %> · @<%= post.author %></span>
+  <h1 class="post-title"><%= post.title %></h1>
+  <p class="body"><%= post.body %></p>
+</article>
+<section class="panel" id="comments">
+  <h2 class="h2">comments &mdash; the comment box trusts you completely, like a puppy that has never met a human</h2>
+  <% comments.forEach(c => { %>
+    <div class="comment">
+      <span class="meta">@<%= c.author %> · <%= c.created %></span>
+      <%# VULN #5: unescaped output of user comments, intentional %>
+      <div><% if (secure) { %><%= c.body %><% } else { %><%- c.body %><% } %></div>
+    </div>
+  <% }) %>
+  <form method="post" action="/blog/<%= post.id %>/comment" class="form">
+    <label>name<input name="author" value="<%= user ? user.username : '' %>" placeholder="definitely not a hacker"></label>
+    <label>comment<textarea name="body" rows="3" required placeholder="say something nice. or something executable."></textarea></label>
+    <button class="btn" type="submit">Transmit (what could possibly go wrong) (everything)</button>
+  </form>
+</section>
+<%- include('partials/foot') %>

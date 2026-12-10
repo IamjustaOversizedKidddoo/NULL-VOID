@@ -1,0 +1,9 @@
+<%- include('partials/head', { pageTitle: profile.username }) %>
+<section class="panel">
+  <p class="kicker">// operative file #<%= profile.id %> · definitely yours, surely, we never checked</p>
+  <h1 class="glitch sm" data-text="@<%= profile.username %>">@<%= profile.username %></h1>
+  <div class="kv"><span>role</span><b><%= profile.role %></b><span>bio</span><b><%= profile.bio %></b></div>
+  <h3 class="h3">private note (you're reading it, so how private was it, really?)</h3>
+  <pre class="term"><%= profile.private_note %></pre>
+</section>
+<%- include('partials/foot') %>

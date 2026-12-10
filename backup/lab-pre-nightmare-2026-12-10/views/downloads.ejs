@@ -1,0 +1,10 @@
+<%- include('partials/head', { pageTitle: 'Downloads' }) %>
+<p class="kicker">// file store · serves exactly what you ask for, like a vending machine with no glass</p>
+<h1 class="glitch sm" data-text="DOWNLOADS">DOWNLOADS</h1>
+<p class="dim">A tidy list of public files. The download handler is a hopeless people-pleaser &mdash; it'll fetch whatever path you hand it, even ones with a suspicious number of dots, because saying no makes it anxious.</p>
+<div class="grid">
+  <% files.forEach(f => { %>
+    <a class="card" href="/download?file=<%= encodeURIComponent(f) %>"><span class="meta">text/plain</span><h3><%= f %></h3></a>
+  <% }) %>
+</div>
+<%- include('partials/foot') %>

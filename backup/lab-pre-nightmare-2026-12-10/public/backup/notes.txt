@@ -1,0 +1,6 @@
+=== sysadmin notes (DELETE BEFORE LAUNCH) ===
+- moved app config into .env in the web root, should be fine
+- test account still active, see login page source
+- downloads endpoint reads from ./files, flag_traversal.txt lives one level up (do NOT expose)
+
+NEON{r0b0ts_t3ll_s3cr3ts}

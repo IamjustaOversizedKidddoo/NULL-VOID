@@ -1,0 +1,12 @@
+<%- include('partials/head', { pageTitle: 'Net Tools' }) %>
+<section class="panel">
+  <p class="kicker">// network diagnostics · "it only runs ping," they said, famously</p>
+  <h1 class="glitch sm" data-text="NET TOOLS">NET TOOLS</h1>
+  <p class="dim">Admin utility: ping a host to check it's alive. It passes your text straight to a shell, which has no boundaries, no hobbies, and will run literally anything you hand it. Therapy was suggested. Therapy was declined.</p>
+  <form method="get" action="/tools/net" class="form inline">
+    <input name="host" value="<%= host %>" placeholder="127.0.0.1 (or something more... adventurous)">
+    <button class="btn" type="submit">Poke it</button>
+  </form>
+  <% if (output !== null) { %><pre class="term small wrapline"><%= output %></pre><% } %>
+</section>
+<%- include('partials/foot') %>

@@ -1,0 +1,24 @@
+// Lab helper: when an alert/confirm/prompt really fires on this page, ask the
+// server whether it came from an injected payload, and show the XSS flag if so.
+(function () {
+  function report() {
+    fetch('/api/xss', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ page: location.pathname + location.search }),
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.flag) return;
+        var el = document.createElement('div');
+        el.className = 'xss-flag';
+        el.textContent = 'XSS CONFIRMED  ' + d.flag;
+        (document.body || document.documentElement).appendChild(el);
+      })
+      .catch(function () {});
+  }
+  ['alert', 'confirm', 'prompt'].forEach(function (fn) {
+    var orig = window[fn].bind(window);
+    window[fn] = function () { setTimeout(report, 0); return orig.apply(null, arguments); };
+  });
+})();

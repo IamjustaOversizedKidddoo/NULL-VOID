@@ -1,0 +1,122 @@
+<%- include('partials/head') %>
+
+<section class="hero">
+  <p class="kicker" data-reveal>// the legal kind of break-in · Null &amp; Void Labs · est. by accident</p>
+  <h1 class="glitch" data-text="BREAK // ENTER" data-reveal>BREAK // ENTER</h1>
+  <p class="lead" data-reveal>Breaking and entering, now with a permission slip and zero jail time. They handed you a website and said "see if you can get in" &mdash; that is the entire interview, and yes, the website is this one. <%= flagTotal %> doors, zero locks, one very nervous server. Find the flags, submit them, and try to look humble about it. You will fail. That's fine.</p>
+  <div class="row" data-reveal>
+    <a class="btn" href="/login">Commit (legal) crimes</a>
+    <a class="btn btn-ghost" href="/manual">Read the manual like a nerd</a>
+  </div>
+  <p class="dim" data-reveal>Never pentested anything? Perfect, neither had our developers, and look how far they got. The <a href="/manual">field manual</a> starts from absolute zero and assumes you think "port" is a kind of wine.</p>
+  <pre class="hero-term" data-reveal><span class="c">$</span> nmap -sV nullvoid.local
+<span class="c">PORT     STATE  SERVICE</span>
+8080/tcp open   http    Express (Null//Void portal v2.0.77, held together with hope)
+<span class="c">$</span> <span class="blink">_</span></pre>
+</section>
+
+<section class="sec">
+  <div class="stats">
+    <div class="stat" data-reveal>
+      <span class="n" data-count="<%= flagTotal %>"><%= flagTotal %></span>
+      <span class="l">Flags lying around</span>
+    </div>
+    <div class="stat" data-reveal>
+      <span class="n" data-count="10">10</span>
+      <span class="l">Ways we messed up</span>
+    </div>
+    <div class="stat" data-reveal>
+      <span class="n" data-count="8">8</span>
+      <span class="l">Lessons for beginners</span>
+    </div>
+    <div class="stat" data-reveal>
+      <span class="n" data-count="100" data-suffix="%">100%</span>
+      <span class="l">Our CISO's blood pressure</span>
+    </div>
+  </div>
+</section>
+
+<section class="sec surface" id="surface">
+  <div class="sec-head" data-reveal>
+    <p class="kicker">// the attack surface · aka the blooper reel</p>
+    <h2 class="h2">Every door is unlocked. Some of them are also open. One is missing.</h2>
+    <p class="lead">Null &amp; Void shipped this portal with genuine, working flaws in every layer. Our security audit was a guy named Kevin saying "looks fine to me" and then going to lunch. Here is the lineup Kevin missed.</p>
+  </div>
+  <div class="surface-pin" id="surface-pin">
+  <div class="surface-track" id="surface-track">
+    <article class="vuln-card">
+      <span class="vi">01 / injection</span>
+      <h3>SQL Injection</h3>
+      <p>The login glues your typing straight into a database query, like a ransom note made of your own words. Add one quote and a dash, and the password check takes a long lunch with Kevin.</p>
+      <span class="sev crit">CRITICAL</span>
+    </article>
+    <article class="vuln-card">
+      <span class="vi">02 / session</span>
+      <h3>Forged & Cracked JWT</h3>
+      <p>Your login token is signed with a secret so weak it has a participation trophy. Guess it, crown yourself admin, and the server bows so hard it pulls a muscle.</p>
+      <span class="sev crit">CRITICAL</span>
+    </article>
+    <article class="vuln-card">
+      <span class="vi">03 / access control</span>
+      <h3>IDOR & Path Traversal</h3>
+      <p>Change one number, read a stranger's diary. Add a few dot-dot-slashes and you are rummaging through the server's sock drawer. It has a lot of socks. Some are flags.</p>
+      <span class="sev high">HIGH</span>
+    </article>
+    <article class="vuln-card">
+      <span class="vi">04 / server-side</span>
+      <h3>SSRF</h3>
+      <p>An import feature fetches any URL you hand it, like a golden retriever with root access. Throw an internal address, and it happily brings back things from behind the firewall, tail wagging.</p>
+      <span class="sev crit">CRITICAL</span>
+    </article>
+    <article class="vuln-card">
+      <span class="vi">05 / server-side</span>
+      <h3>Command Injection</h3>
+      <p>A network tool runs ping. Add a semicolon and it runs whatever you typed next too, as the server. The server is about to have the worst day of its short, poorly configured life.</p>
+      <span class="sev crit">CRITICAL</span>
+    </article>
+    <article class="vuln-card">
+      <span class="vi">06 / client-side</span>
+      <h3>Stored & Filtered XSS</h3>
+      <p>Comments and search echo whatever you type, like a parrot with no filter and no lawyer. The XSS filter blocks exactly one tag and then high-fives itself. There are, tragically, other tags.</p>
+      <span class="sev high">HIGH</span>
+    </article>
+    <article class="vuln-card">
+      <span class="vi">07 / upload</span>
+      <h3>Malicious Upload</h3>
+      <p>Upload a "profile picture" that is secretly a tiny script in an SVG trench coat. We serve it back from our own domain, no questions asked, like an accomplice who thinks it's a costume party.</p>
+      <span class="sev med">MEDIUM</span>
+    </article>
+  </div>
+  </div>
+  <p class="surface-hint" data-reveal>Seven kinds of oops. <%= flagTotal %> flags. One server quietly updating its resume.</p>
+</section>
+
+<section class="sec">
+  <div class="sec-head" data-reveal>
+    <p class="kicker">// the company blog · legally a confession</p>
+    <h2 class="h2">Our engineers blog their own security holes. On purpose. In public. With dates.</h2>
+  </div>
+  <div class="grid">
+    <% posts.forEach(p => { %>
+      <a class="card" href="/blog/<%= p.id %>" data-reveal>
+        <span class="meta"><%= p.date %> · @<%= p.author %></span>
+        <h3><%= p.title %></h3>
+        <p><%= p.excerpt %></p>
+      </a>
+    <% }) %>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="cta" data-reveal>
+    <p class="kicker">// your move, operative · the server can sense you hesitating</p>
+    <h2 class="glitch sm" data-text="JACK IN">JACK IN</h2>
+    <p class="lead">The scoreboard is empty, there is no clock, and nobody will tell your mom. New here? The manual starts at "what is a website". Already dangerous? Go ruin someone's database (ours, specifically, only ours).</p>
+    <div class="row center">
+      <a class="btn" href="/login">Commit (legal) crimes</a>
+      <a class="btn btn-ghost" href="/manual">Read the manual like a nerd</a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

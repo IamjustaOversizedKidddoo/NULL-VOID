@@ -1,0 +1,5 @@
+NULL // VOID BRAND GUIDE
+Primary: Hot Pink #ec1e79
+Secondary: Violet #7b61ff
+Accent: Cyan #24d3ee
+Background: Void #0d0d0f

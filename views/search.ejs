@@ -1,0 +1,19 @@
+<%- include('partials/head', { pageTitle: 'Search' }) %>
+<p class="kicker">// grid search · repeats your words back like an overly supportive parrot</p>
+<h1 class="glitch sm" data-text="SEARCH">SEARCH</h1>
+<p class="dim">Looking for a post? Great. Looking to see whether this box repeats whatever you feed it without thinking? Also great. It escapes nothing. Not your input, not responsibility, not its own bad decisions. Bless its heart.</p>
+<form method="get" action="/search" class="form inline">
+  <input name="q" value="<%= q %>" placeholder="type anything... and we mean ANYTHING">
+  <button class="btn" type="submit">Search, I guess</button>
+</form>
+<% if (q) { %>
+  <%# VULN #4: query reflected without escaping, intentional %>
+  <p class="dim">Results for: <% if (secure) { %><%= q %><% } else { %><%- (typeof reflect !== 'undefined' ? reflect : q) %><% } %></p>
+  <% if (!results.length) { %><p class="dim">No signal. The grid shrugged so hard it dislocated something. Try fewer words, or more chaos.</p><% } %>
+  <div class="grid">
+    <% results.forEach(p => { %>
+      <a class="card" href="/blog/<%= p.id %>"><h3><%= p.title %></h3><p><%= p.excerpt %></p></a>
+    <% }) %>
+  </div>
+<% } %>
+<%- include('partials/foot') %>

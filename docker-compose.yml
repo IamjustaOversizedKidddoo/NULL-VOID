@@ -1,0 +1,12 @@
+# NULL//VOID lab in a container. Bound to localhost only on the host side.
+# Usage:  docker compose up --build    then open http://127.0.0.1:8080
+services:
+  nullvoid:
+    build: .
+    container_name: nullvoid-lab
+    # Host side is pinned to 127.0.0.1 so the intentionally-vulnerable app is never LAN-exposed.
+    ports:
+      - "127.0.0.1:8080:8080"
+    # The app has command injection and SSTI (real RCE). The container is the blast radius.
+    # Do NOT add network_mode: host, and do NOT remove the 127.0.0.1 prefix above.
+    restart: "no"

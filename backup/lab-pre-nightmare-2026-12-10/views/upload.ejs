@@ -1,0 +1,14 @@
+<%- include('partials/head', { pageTitle: 'Upload' }) %>
+<section class="panel">
+  <p class="kicker">// avatar upload · we keep your file's real type, because we believe in people</p>
+  <h1 class="glitch sm" data-text="UPLOAD">UPLOAD</h1>
+  <p class="dim">Upload a profile picture. SVG supported for crisp avatars &mdash; and SVG is secretly a document that can carry scripts, like a picture of a cat that also does your taxes. Let's not dwell on that.</p>
+  <form method="post" action="/upload" enctype="multipart/form-data" class="form">
+    <label>file<input type="file" name="file" required></label>
+    <button class="btn" type="submit">Upload, nothing suspicious</button>
+  </form>
+  <% if (saved) { %>
+    <div class="alert ok">Saved, served, and asked zero questions. Our compliance team is a houseplant. View it here: <a href="<%= saved %>"><%= saved %></a></div>
+  <% } %>
+</section>
+<%- include('partials/foot') %>

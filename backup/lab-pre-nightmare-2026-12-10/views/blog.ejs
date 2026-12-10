@@ -1,0 +1,14 @@
+<%- include('partials/head', { pageTitle: 'Blog' }) %>
+<p class="kicker">// transmissions · aka the staff confessing in public, with SEO</p>
+<h1 class="glitch sm" data-text="THE BLOG">THE BLOG</h1>
+<p class="dim">Read these like a detective, not a subscriber. Null &amp; Void's engineers keep writing step-by-step guides to how they broke their own site, then hitting publish and asking for likes. Legal has stopped returning their calls.</p>
+<div class="grid">
+  <% posts.forEach(p => { %>
+    <a class="card" href="/blog/<%= p.id %>">
+      <span class="meta"><%= p.date %> · @<%= p.author %></span>
+      <h3><%= p.title %></h3>
+      <p><%= p.excerpt %></p>
+    </a>
+  <% }) %>
+</div>
+<%- include('partials/foot') %>

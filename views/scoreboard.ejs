@@ -1,0 +1,22 @@
+<%- include('partials/head', { pageTitle: 'Flags' }) %>
+<p class="kicker">// <%= solvedCount %> of <%= flagTotal %> captured · no clock, no leaderboard, no mercy, no snacks</p>
+<h1 class="glitch sm" data-text="SCOREBOARD">SCOREBOARD</h1>
+<div class="progress"><i style="width: <%= flagTotal ? Math.round(solvedCount / flagTotal * 100) : 0 %>%"></i></div>
+<% if (message) { %><div class="alert <%= message.ok ? 'ok' : '' %>"><%= message.text %></div><% } %>
+<p class="dim">Found a flag? Feed it to the box. It is a picky eater and only accepts things shaped like <code>NEON{...}</code>. Pasting "pls" will not work. We checked.</p>
+<form method="post" action="/scoreboard" class="form inline">
+  <input name="flag" placeholder="NEON{...}" required>
+  <button class="btn" type="submit">Claim my glory, loudly</button>
+</form>
+<div class="flags">
+  <% rows.forEach(r => { %>
+    <div class="flagrow <%= r.solved ? 'solved' : '' %>">
+      <span class="num">#<%= r.id %></span>
+      <span class="name"><%= r.name %></span>
+      <span class="cat"><%= r.category %></span>
+      <span class="state"><%= r.solved ? 'CAPTURED' : 'LOCKED' %></span>
+    </div>
+  <% }) %>
+</div>
+<p class="dim">Stuck and too proud to admit it? <code>HINTS.md</code> in the project folder nudges you gently, like a disappointed parent. <code>SOLUTIONS.md</code> spoils everything &mdash; only open it after at least one dramatic sigh. Suffering builds character. Character builds reports.</p>
+<%- include('partials/foot') %>

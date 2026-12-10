@@ -1,0 +1,15 @@
+<%- include('partials/head', { pageTitle: 'Login' }) %>
+<% if (!hard) { %><!-- dev note: test account guest/guest is still enabled. remove before launch!! --><% } %>
+<section class="panel narrow">
+  <p class="kicker">// prove you are someone. anyone. the bar is underground.</p>
+  <h1 class="glitch sm" data-text="JACK IN">JACK IN</h1>
+  <% if (error) { %><div class="alert"><%= error %></div><% } %>
+  <% if (query) { %><pre class="term small"><%= query %></pre><% } %>
+  <form method="post" action="/login" class="form" autocomplete="off">
+    <label>operative handle<input name="username" placeholder="who are we pretending to be today?" required></label>
+    <label>passphrase<input name="password" type="password" placeholder="hunter2"></label>
+    <button class="btn" type="submit">Let me in (please)</button>
+  </form>
+  <p class="dim">No account? <a href="/register">Enlist as an operative</a>. Ten seconds, zero background checks, free imposter syndrome.</p>
+</section>
+<%- include('partials/foot') %>

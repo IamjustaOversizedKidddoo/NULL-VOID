@@ -1,0 +1,229 @@
+<%- include('partials/head', { pageTitle: 'Field Manual' }) %>
+
+<section class="hero" style="min-height:auto;padding:24px 0 10px">
+  <p class="kicker" data-reveal>// the field manual</p>
+  <h1 class="glitch sm" data-text="SO THEY HANDED YOU A WEBSITE" data-reveal>SO THEY HANDED YOU A WEBSITE</h1>
+  <p class="lead" data-reveal>...and said "see if you can break in." That is the interview. Deep breath. Unclench. You are now a burglar with a permission slip, and this manual walks you from "what is a port" to "here is my report" without assuming you have ever done this, or slept well. Read top to bottom. Laugh where appropriate. Cry where it builds character.</p>
+</section>
+
+<section class="sec" style="padding:28px 0">
+  <div class="panel" data-reveal>
+    <p class="kicker">// how to read this (left to right, usually)</p>
+    <p class="body">Every task below has four parts: <b>WHAT</b> it is in plain words, <b>WHY IT MATTERS</b> (read: why an interviewer cares), <b>HOW</b> you actually poke at it here, and a <b>TRY IT</b> button that drops you on the exact page. The flags you collect go on the <a href="/scoreboard">scoreboard</a>. There is no time limit, no ranking, and nobody is watching. Except the logs. Which we also left readable. We are consistent, at least.</p>
+  </div>
+</section>
+
+<section class="sec" style="padding:20px 0 40px">
+
+  <!-- 00 -->
+  <div class="panel" data-reveal>
+    <p class="kicker">// task 00 · rules of engagement · the boring part that keeps you out of prison</p>
+    <h2 class="h2">Get permission. In writing. Every time. Yes, even then.</h2>
+    <h3 class="h3">What</h3>
+    <p class="body">A penetration test is attacking a system <i>on purpose, with the owner's blessing</i>, to find the holes before a real criminal does. The only difference between a pentester and a defendant is a signed piece of paper called the scope.</p>
+    <h3 class="h3">Why it matters</h3>
+    <p class="body">Testing a system you were not authorized to test is a crime in most of the world, interview or not. "I was just curious" is not a legal defense, it is a confession with a smile. The scope also tells you what you are allowed to touch, so you do not take down the payroll server while hunting for a login bug.</p>
+    <h3 class="h3">Here</h3>
+    <p class="body">This lab is <b>yours</b>, running on your own machine, built to be broken. That is your permission slip. Out in the real world, you get one in writing first. No exceptions, no "it was on the public internet so it was fair game".</p>
+    <p class="body dim">Fun fact: a job interview is the only place where "I hacked your website" gets you a callback instead of a court date. Savor it.</p>
+  </div>
+
+  <!-- 01 -->
+  <div class="panel" data-reveal>
+    <p class="kicker">// task 01 · reconnaissance · professional snooping</p>
+    <h2 class="h2">Read the room before you kick the door. Kicking is for later.</h2>
+    <h3 class="h3">What</h3>
+    <p class="body">Recon is mapping the target before you touch anything sharp. What pages exist, what technology runs it, what the developers accidentally left lying around. Ninety percent of hacking is reading carefully. The other ten percent is reading even more carefully while muttering "no way, they didn't". They did.</p>
+    <h3 class="h3">Why it matters</h3>
+    <p class="body">You cannot attack what you have not found. Hidden admin panels, forgotten debug endpoints, a comment in the page source, a chatty blog post: every one is a door the owner forgot was there. Interviewers love a candidate who looks before they leap.</p>
+    <h3 class="h3">How</h3>
+    <p class="body">View the page source and read the comments. Change numbers in URLs. Guess obvious paths (<code>/admin</code>, <code>/api</code>, <code>/backup</code>). And read the company blog like it is a crime scene, because here it absolutely is.</p>
+    <div class="row"><a class="btn btn-sm" href="/blog">Read the blog</a><a class="btn btn-ghost btn-sm" href="/search">Try search</a></div>
+    <p class="body dim">The staff here blog about their own security flaws for fun. It's like a bank posting its vault combination as a motivational quote.</p>
+  </div>
+
+  <!-- 02 -->
+  <div class="panel" data-reveal>
+    <p class="kicker">// task 02 · breaking the login · the classic</p>
+    <h2 class="h2">The front door is usually unlocked. Sometimes it's not even a door.</h2>
+    <h3 class="h3">What</h3>
+    <p class="body">Authentication is how the app decides who you are. Two classic ways in: <b>weak or default credentials</b> (someone left <code>guest/guest</code> enabled) and <b>SQL injection</b> (the login glues your input straight into a database query, so you write a bit of query yourself).</p>
+    <h3 class="h3">Why it matters</h3>
+    <p class="body">A broken login is game over. It is also the single most common real-world breach, because humans reuse "password1" (or "password2" when forced to "change it") and developers trust input they should never trust. If you learn one attack for interviews, make it this one.</p>
+    <h3 class="h3">How</h3>
+    <p class="body">Try obvious logins first. Then, in the username, try <code>admin' -- </code> with any password. That <code>'</code> closes the string, the <code>--</code> comments out the password check, and the database shrugs and lets you in.</p>
+    <div class="row"><a class="btn btn-sm" href="/login">Go to the login</a></div>
+    <p class="body dim">The database is not evil. It is just extremely literal, like a genie with no legal team. It has never once said "are you sure".</p>
+  </div>
+
+  <!-- 03 -->
+  <div class="panel" data-reveal>
+    <p class="kicker">// task 03 · sessions and tokens · fake IDs, but digital</p>
+    <h2 class="h2">The wristband that says you are allowed in. Made of paper. Written in crayon.</h2>
+    <h3 class="h3">What</h3>
+    <p class="body">After you log in, the server hands you a token (here, a JSON Web Token) that your browser shows on every request. It says who you are and what role you have. If the server trusts that token blindly, and the signature is weak, you can forge your own VIP wristband.</p>
+    <h3 class="h3">Why it matters</h3>
+    <p class="body">Session handling is where "I am a normal user" quietly becomes "I am the administrator". Token flaws are everywhere in real apps and a favorite interview topic, because they test whether you understand <i>trust</i>, not just syntax.</p>
+    <h3 class="h3">How</h3>
+    <p class="body">Log in, then look at your session cookie. Decode the middle part: it is just text. Change <code>role</code> to <code>admin</code>, re-sign it with the secret (crack it if it is weak), and visit the admin page as royalty.</p>
+    <div class="row"><a class="btn btn-sm" href="/dashboard">See your token</a><a class="btn btn-ghost btn-sm" href="/login">Log in first</a></div>
+    <p class="body dim">A signature you can guess is less of a lock and more of a sticker that says "locked" next to a door that's wide open.</p>
+  </div>
+
+  <!-- 04 -->
+  <div class="panel" data-reveal>
+    <p class="kicker">// task 04 · access control · or the lack thereof</p>
+    <h2 class="h2">Just because you can reach it does not mean you should see it.</h2>
+    <h3 class="h3">What</h3>
+    <p class="body">Two cousins live here. <b>IDOR</b>: the app shows you record 42 because you asked for 42, never checking if 42 is yours. <b>Path traversal</b>: a download feature lets you add <code>../</code> to climb out of its folder and read files it never meant to share.</p>
+    <h3 class="h3">Why it matters</h3>
+    <p class="body">This is the difference between <i>authentication</i> (who are you) and <i>authorization</i> (what are you allowed to touch). Apps nail the first and forget the second constantly. It leaks other people's data with no password required, which is exactly as bad as it sounds.</p>
+    <h3 class="h3">How</h3>
+    <p class="body">Change <code>?id=1</code> on the profile page to read someone else's record. On downloads, ask for <code>../flag_traversal.txt</code> and watch the server hand it over, apologizing for nothing.</p>
+    <div class="row"><a class="btn btn-sm" href="/profile?id=1">Peek at profile #1</a><a class="btn btn-ghost btn-sm" href="/downloads">Downloads</a></div>
+    <p class="body dim">The computer is not nosy. It will fetch literally anything you ask for, including the documents that end its career, and it will say "you're welcome".</p>
+  </div>
+
+  <!-- 05 -->
+  <div class="panel" data-reveal>
+    <p class="kicker">// task 05 · injection, the deep cuts · the album only real fans know</p>
+    <h2 class="h2">When the app runs your words as instructions, like a very obedient, very doomed intern.</h2>
+    <h3 class="h3">What</h3>
+    <p class="body">Injection is the whole genre: your input gets treated as code instead of data. <b>Blind SQL injection</b> gets answers one true/false question at a time when the app will not print results. <b>Command injection</b> sneaks a shell command into a feature that runs system commands, which is code execution on the server, which is the big one.</p>
+    <h3 class="h3">Why it matters</h3>
+    <p class="body">Injection has sat near the top of every "most dangerous bug" list for two decades because it keeps working. Blind extraction shows patience and method. Command injection shows you understand what "remote code execution" actually buys an attacker: the whole machine.</p>
+    <h3 class="h3">How <span class="dim">(hard mode)</span></h3>
+    <p class="body">Find the lookup endpoint and ask it yes/no questions to spell out a secret character by character. Find the network tool and add <code>;id</code> after the host to make the server run a second command and tell on itself.</p>
+    <div class="row"><a class="btn btn-sm" href="/tools">Network tools</a></div>
+    <p class="body dim">"It only runs ping" belongs on the same list as "it's probably nothing" and "hold my drink".</p>
+  </div>
+
+  <!-- 06 -->
+  <div class="panel" data-reveal>
+    <p class="kicker">// task 06 · server-side side-quests · bonus XP</p>
+    <h2 class="h2">Make the server fetch things it was told not to. It's a bad dog. Good boy, but bad dog.</h2>
+    <h3 class="h3">What</h3>
+    <p class="body"><b>SSRF</b> (Server-Side Request Forgery) is tricking the server into making a request <i>for</i> you. You hand an "import this URL" feature an internal address, and the server, sitting comfortably inside the firewall, fetches the thing you could never reach from outside.</p>
+    <h3 class="h3">Why it matters</h3>
+    <p class="body">The server is a confused deputy with keys you do not have. In the cloud, SSRF is how attackers reach internal metadata services and walk away with credentials. It is a hot interview topic precisely because it is sneaky and high-impact.</p>
+    <h3 class="h3">How <span class="dim">(hard mode)</span></h3>
+    <p class="body">Point the import feature at the internal service on <code>127.0.0.1</code> that no outside visitor can reach, and read back the secret it was guarding.</p>
+    <div class="row"><a class="btn btn-sm" href="/import">Import from URL</a></div>
+    <p class="body dim">"Fetch any URL I give you" is a wonderful feature with exactly one flaw: it does that, enthusiastically, forever.</p>
+  </div>
+
+  <!-- 07 -->
+  <div class="panel" data-reveal>
+    <p class="kicker">// task 07 · client-side · ventriloquism for browsers</p>
+    <h2 class="h2">Your code, running in someone else's browser, uninvited, like a houseguest who brought luggage.</h2>
+    <h3 class="h3">What</h3>
+    <p class="body"><b>XSS</b> (Cross-Site Scripting) is getting the page to run your JavaScript. <b>Reflected</b>: the search box echoes your input unescaped. <b>Stored</b>: your comment is saved and runs for every future visitor. If a filter only blocks <code>&lt;script&gt;</code>, you slip past it with an <code>&lt;svg onload=...&gt;</code> instead. Uploads that keep your file type can do the same.</p>
+    <h3 class="h3">Why it matters</h3>
+    <p class="body">XSS steals sessions, defaces pages, and phishes users with the real site's URL in the bar. It proves you understand that "it is only the frontend" is famous last words. Blocklists lose; this is how you show why.</p>
+    <h3 class="h3">How</h3>
+    <p class="body">Put a payload in search and watch it reflect. Leave a comment that carries script and it sticks around. When a filter strips <code>&lt;script&gt;</code>, reach for an event handler it forgot about.</p>
+    <div class="row"><a class="btn btn-sm" href="/search">Search box</a><a class="btn btn-ghost btn-sm" href="/blog/2">Comment on a post</a></div>
+    <p class="body dim">A blocklist is a bouncer with a list of three names at a party of ten thousand guests, half of whom are wearing fake mustaches.</p>
+  </div>
+
+  <!-- 08 -->
+  <div class="panel" data-reveal>
+    <p class="kicker">// task 08 · the report · paperwork, the final boss</p>
+    <h2 class="h2">The part nobody enjoys and everyone pays for. Like dentistry.</h2>
+    <h3 class="h3">What</h3>
+    <p class="body">A finding that is not written down did not happen. For each bug you log: a clear title, the <b>impact</b> (what a bad actor gains), <b>steps to reproduce</b> (so a developer can see it too), a <b>fix</b>, and a <b>severity</b> rating. That document, not the hacking, is the thing a company actually pays for.</p>
+    <h3 class="h3">Why it matters</h3>
+    <p class="body">In interviews, finding the bug gets you to the second round. Explaining the impact and the fix in plain language gets you the job. Anyone can paste a payload. A professional makes a developer understand why it matters and how to make it stop.</p>
+    <h3 class="h3">How</h3>
+    <p class="body">Submit each flag to the <a href="/scoreboard">scoreboard</a> as you go, and write it up as you would for a real client. There is a filled-in sample report in the project files (<code>REPORT-sample.md</code>) to copy the shape from.</p>
+    <div class="row"><a class="btn btn-sm" href="/scoreboard">Open the scoreboard</a></div>
+    <p class="body dim">Write the report like the reader is smart, busy, and about to approve your invoice. Because they are. Also use spellcheck. "Remote code exectuion" does not inspire confidence.</p>
+  </div>
+
+</section>
+
+<section class="sec" style="padding:8px 0 40px">
+  <div class="panel" data-reveal>
+    <p class="kicker">// the extra labs · the director's cut (hard mode)</p>
+    <h2 class="h2">Eighteen more ways to ruin our day</h2>
+    <p class="body">Tasks 00&ndash;08 are the core interview set. When those feel easy, the <a href="/labs">labs</a> page adds eighteen more attack classes (#19&ndash;#36), from "textbook interview question" to "the kind of bug that makes a cloud account cry". Same rules: find the flag, read the explanation, submit on the <a href="/scoreboard">scoreboard</a>. Each line below is what it is, in one breath, plus a button that drops you on the exact page.</p>
+    <p class="body dim">Numbers match the scoreboard. #25 lives in the Docker build (see <code>README-DOCKER.md</code>), because reading a root flag needs an actual box to be root on. And when even <i>these</i> feel easy &mdash; keep scrolling. We were not done ruining things.</p>
+  </div>
+
+  <div class="panel" data-reveal>
+    <h3 class="h3">Tricking the browser &amp; the login</h3>
+    <p class="body"><b>#19 CSRF</b> &mdash; a form with no anti-forgery token, so another site can make your logged-in browser change your account for you. The victim does the clicking; the attacker wrote the page.</p>
+    <p class="body"><b>#20 Open redirect</b> &mdash; a link on our trusted domain that forwards you anywhere, including straight onto a phishing site. The URL looks safe right up until it isn't.</p>
+    <p class="body"><b>#27 Weak password reset</b> &mdash; the reset token is just <code>sha1(username)</code>. If you can compute it, you can reset anyone. Tokens must be random, secret and short-lived; this one is none of those.</p>
+    <p class="body"><b>#31 Clickjacking</b> &mdash; we send no <code>X-Frame-Options</code>, so any site can load our pages in an invisible iframe and steal the victim's clicks.</p>
+    <p class="body"><b>#36 JWT alg:none</b> &mdash; a legacy endpoint trusts a token that declares <code>"alg":"none"</code>, i.e. no signature at all. Forge an admin token with an empty signature and walk in.</p>
+    <div class="row"><a class="btn btn-sm" href="/account">#19 CSRF</a><a class="btn btn-ghost btn-sm" href="/go?next=/labs">#20 Redirect</a><a class="btn btn-ghost btn-sm" href="/reset?user=admin">#27 Reset</a><a class="btn btn-ghost btn-sm" href="/labs/clickjack">#31 Clickjack</a><a class="btn btn-ghost btn-sm" href="/legacy">#36 alg:none</a></div>
+    <p class="body dim">Four of these need no password at all. That is the point: the trust is misplaced, not missing.</p>
+  </div>
+
+  <div class="panel" data-reveal>
+    <h3 class="h3">Making the server run your code or read your files</h3>
+    <p class="body"><b>#21 SSTI</b> &mdash; a "preview" box renders your input as a server-side template. <code>&lt;%= 7*7 %&gt;</code> becoming 49 is the tell; from there it is full remote code execution.</p>
+    <p class="body"><b>#22 XXE</b> &mdash; an XML importer resolves external entities, so a crafted document makes the parser read files off the server's disk.</p>
+    <p class="body"><b>#26 LFI</b> &mdash; a help-page loader joins your filename straight onto a path, so <code>../</code> climbs out and includes files it should never serve.</p>
+    <p class="body"><b>#35 Deserialization &rarr; RCE</b> &mdash; a "restore session" endpoint rebuilds a serialized blob and evaluates functions hidden inside it (the classic <code>node-serialize</code> bug). A trailing <code>()</code> runs your code on load.</p>
+    <div class="row"><a class="btn btn-sm" href="/preview">#21 SSTI</a><a class="btn btn-ghost btn-sm" href="/xml">#22 XXE</a><a class="btn btn-ghost btn-sm" href="/view?page=about">#26 LFI</a><a class="btn btn-ghost btn-sm" href="/session/restore">#35 Deserialize</a></div>
+    <p class="body dim">#21 and #35 are the web entry points for the Docker privilege-escalation chain &mdash; run code as the web user, then climb to root.</p>
+  </div>
+
+  <div class="panel" data-reveal>
+    <h3 class="h3">Confused deputies &amp; broken logic</h3>
+    <p class="body"><b>#23 CORS misconfig</b> &mdash; an API reflects any <code>Origin</code> and allows credentials, so a malicious site can read a logged-in user's data cross-origin.</p>
+    <p class="body"><b>#24 Prototype pollution</b> &mdash; a prefs cookie is deserialized and merged naively, so <code>{"__proto__":{"isAdmin":true}}</code> poisons every object in the app.</p>
+    <p class="body"><b>#28 Race condition</b> &mdash; a single-use coupon checks "already used?" and then marks it used, with a gap in between. Fire several requests at once and they all slip through. Double-spend.</p>
+    <p class="body"><b>#29 Business logic</b> &mdash; the shop never checks that quantity is positive, so buying <code>-999999</code> of a cheap item <i>refunds</i> you into a fortune you then spend on the thing you could never afford.</p>
+    <p class="body"><b>#30 GraphQL introspection</b> &mdash; introspection is left on, so you ask the API for its own schema, spot a hidden field, and query it.</p>
+    <div class="row"><a class="btn btn-sm" href="/api/userinfo">#23 CORS</a><a class="btn btn-ghost btn-sm" href="/prefs">#24 Proto</a><a class="btn btn-ghost btn-sm" href="/redeem?code=FREE2077">#28 Race</a><a class="btn btn-ghost btn-sm" href="/shop">#29 Logic</a><a class="btn btn-ghost btn-sm" href="/graphql">#30 GraphQL</a></div>
+    <p class="body dim">None of these are "clever payloads". They are the app trusting data it should have checked. That is most of real-world hacking.</p>
+  </div>
+
+  <div class="panel" data-reveal>
+    <h3 class="h3">Infrastructure &amp; the big-impact finishers</h3>
+    <p class="body"><b>#32 SSRF &rarr; cloud metadata</b> &mdash; point the import feature at the internal instance-metadata service (IMDS) and it hands back the machine's cloud IAM credentials. This is how a single SSRF becomes an account takeover.</p>
+    <p class="body"><b>#33 HTTP request smuggling</b> &mdash; a front-end and back-end disagree about where a request ends (CL.TE), so a second request smuggled in one body reaches the back-end on the same socket. <span class="dim">(Simulated here; the real thing needs a proxy pair in front.)</span></p>
+    <p class="body"><b>#34 Web cache poisoning</b> &mdash; the cache key ignores a header the page reflects, so one poisoned request serves attacker content to every later visitor.</p>
+    <p class="body"><b>#25 Privilege escalation</b> &mdash; in the Docker build, chain a web RCE (#21 or #35) into a shell as the web user, find a passwordless, world-writable <code>sudo</code> script, rewrite it, and become root.</p>
+    <div class="row"><a class="btn btn-sm" href="/cloud">#32 SSRF/IMDS</a><a class="btn btn-ghost btn-sm" href="/smuggle">#33 Smuggling</a><a class="btn btn-ghost btn-sm" href="/cached">#34 Cache</a><a class="btn btn-ghost btn-sm" href="/labs">all labs</a></div>
+    <p class="body dim">What a website still cannot teach <i>authentically</i>: real Active Directory and real OS privilege escalation. Those need a Windows-domain VM lab (look up GOAD). A browser is the wrong shape for them. So we faked the shapes instead &mdash; see NIGHTMARE below.</p>
+  </div>
+</section>
+
+<section class="sec" style="padding:8px 0 40px">
+  <div class="panel" data-reveal>
+    <p class="kicker">// NIGHTMARE mode · the part where the lab stops being polite</p>
+    <h2 class="h2">And then there were a hundred</h2>
+    <p class="body">Tasks 00&ndash;08 plus the eighteen labs get you to #36. The scoreboard goes to <b>100</b>. The difference is <b>64&ndash;odd NIGHTMARE chains (#37&ndash;#104)</b>: the same vulnerability classes you just met, but hardened so the lazy one-liner no longer works. No single request hands you a flag. You have to <i>earn</i> each one, which is to say we will watch you suffer and call it pedagogy.</p>
+    <p class="body">Every nightmare flag is the same five-phase ritual &mdash; learn it once, repeat it ninety-eight times:</p>
+    <p class="body"><b>1. Recon</b> &mdash; <code>GET /vault?id=N</code> returns a base64 brief telling you which hardened bug to hit. <b>2. Exploit</b> &mdash; actually exploit it and recover a 24-hex <i>shard</i>. <b>3. Proof-of-work</b> &mdash; grind SHA-256 until <code>sha256(shard:X)</code> starts with <code>0000</code> (yes, you will write a loop; no, there is no shortcut). <b>4. Redeem</b> &mdash; <code>POST /vault</code> with your shard and proof to get an XOR-sealed flag. <b>5. Decode</b> &mdash; XOR it back and submit on the <a href="/scoreboard">scoreboard</a>.</p>
+    <p class="body dim">The one-request flags take 40 milliseconds. The CBC padding oracle takes roughly 6,247 requests and a minute of the server wondering why you hate it. Both count exactly the same on the scoreboard. Life is unfair; so is this.</p>
+  </div>
+
+  <div class="panel" data-reveal>
+    <h3 class="h3">The thirteen domains, now in nightmare difficulty</h3>
+    <p class="body">The 68 expansion flags fan out across every corner a working pentester actually meets:</p>
+    <p class="body"><b>Injection, deep (#37&ndash;46)</b> &mdash; second-order, UNION, error-based, time-blind, NoSQL, LDAP, XPath, CRLF, SSI, and the spreadsheet that fights back. <b>Auth / JWT / OAuth / SAML (#47&ndash;56)</b> &mdash; kid-traversal, jku-SSRF, alg-confusion, redirect theft, signature stripping, 2FA that no-shows. <b>Access &amp; logic (#57&ndash;66)</b> &mdash; BOLA, hidden admin methods, parameter pollution, GraphQL brute, workflow skips, integer prices that wrap around to free.</p>
+    <p class="body"><b>Client-side (#67&ndash;76)</b> &mdash; DOM &amp; mutation XSS, CSP bypass, postMessage, websocket hijack, DOM clobbering, prototype pollution. <b>Crypto, for real (#77&ndash;86)</b> &mdash; ECB byte-at-a-time, padding oracle, bit-flipping, length extension, predictable PRNG, timing leaks, and textbook-RSA you forge with arithmetic. <b>SSRF / cloud / container (#87&ndash;96)</b> &mdash; DNS rebinding, gopher, Spring actuator, exposed <code>.git</code>, zip-slip, the Docker socket that owns the host, IMDSv2 key theft.</p>
+    <p class="body"><b>Protocol &amp; the simulated finishers (#97&ndash;104)</b> &mdash; host-header, cache deception, ReDoS, then the disciplines a web app can only <i>fake</i>: steganography, keygen reversing, Kerberoasting, a stack buffer overflow, and a secret baked into a mobile binary. Fake shapes, real techniques &mdash; you still have to do the actual work to get the shard.</p>
+    <div class="row"><a class="btn btn-sm" href="/vault?id=37">Peek at a vault brief</a><a class="btn btn-ghost btn-sm" href="/scoreboard">See all 100 on the scoreboard</a></div>
+    <p class="body dim">Full field notes for every nightmare flag live in <code>NIGHTMARE-GUIDE.md</code> and <code>DOMAIN-WALKTHROUGH.md</code> in the project files. Reading them is not cheating. Needing them is not failing. Pretending you didn't is, however, a personality.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="cta" data-reveal>
+    <p class="kicker">// class dismissed · no homework, only crimes</p>
+    <h2 class="glitch sm" data-text="NOW GO BREAK THINGS">NOW GO BREAK THINGS</h2>
+    <p class="lead">You have the theory. The system has the holes. Start at task 01 and do not stop until the scoreboard is full and you feel slightly too powerful to be around houseplants.</p>
+    <div class="row center">
+      <a class="btn" href="/login">Start breaking in (legally)</a>
+      <a class="btn btn-ghost" href="/scoreboard">Stare at the scoreboard</a>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

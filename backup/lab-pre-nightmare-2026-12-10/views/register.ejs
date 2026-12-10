@@ -1,0 +1,12 @@
+<%- include('partials/head', { pageTitle: 'Register' }) %>
+<section class="panel narrow">
+  <p class="kicker">// now hiring. standards: buried, along with our firewall.</p>
+  <h1 class="glitch sm" data-text="REGISTER">REGISTER</h1>
+  <% if (error) { %><div class="alert"><%= error %></div><% } %>
+  <form method="post" action="/register" class="form" autocomplete="off">
+    <label>handle (pick something cool, xX_h4ck3r_Xx is taken)<input name="username" required></label>
+    <label>passphrase (make one up! we store it in plaintext, so maybe not your real one, champ)<input name="password" type="password" required></label>
+    <button class="btn" type="submit">Sign my life away</button>
+  </form>
+</section>
+<%- include('partials/foot') %>

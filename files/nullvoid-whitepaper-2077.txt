@@ -1,0 +1,8 @@
+NULL // VOID LABS · WHITEPAPER 2077
+"Null-grade security for the sprawl"
+
+1. Our portal is protected by a single, very fast SQL query.
+2. Tokens are signed with a secret only we know.
+3. Files are served from a dedicated folder. Nobody can leave it.
+
+(c) 2077 Null & Void Labs

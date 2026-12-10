@@ -1,0 +1,12 @@
+<%- include('partials/head', { pageTitle: 'Import' }) %>
+<section class="panel">
+  <p class="kicker">// remote import · our server fetches URLs with the suspicion of a golden retriever</p>
+  <h1 class="glitch sm" data-text="IMPORT">IMPORT</h1>
+  <p class="dim">Pull a whitepaper or feed from a URL and the server fetches it for you &mdash; from its cozy seat inside the firewall, where it can reach things you can't. It never asks where "there" is. Good boy. Terrible security, but good boy.</p>
+  <form method="get" action="/api/import" class="form inline">
+    <input name="url" value="<%= url %>" placeholder="https://example.com/whitepaper.txt (or somewhere more internal)">
+    <button class="btn" type="submit">Fetch, boy!</button>
+  </form>
+  <% if (body !== null) { %><pre class="term small wrapline"><%= body %></pre><% } %>
+</section>
+<%- include('partials/foot') %>

@@ -1,0 +1,10 @@
+<%- include('partials/head', { pageTitle: title }) %>
+<section class="panel narrow center">
+  <p class="kicker">// breach detected · an alarm should be going off, but we spent the alarm budget on stickers</p>
+  <h1 class="glitch sm" data-text="<%= title %>"><%= title %></h1>
+  <p><%= text %></p>
+  <div class="flagbox"><span>FLAG</span><code><%= flag %></code></div>
+  <p class="dim">Copy that flag before it gets lonely. Then go find its friends &mdash; flags travel in packs and they are all, frankly, very easy to find.</p>
+  <div class="row center"><a class="btn" href="<%= next %>">Onward to more (legal) crimes</a><a class="btn btn-ghost" href="/scoreboard">Cash it in, show off</a></div>
+</section>
+<%- include('partials/foot') %>

@@ -1,0 +1,19 @@
+<%- include('partials/head', { pageTitle: 'Dashboard' }) %>
+<section class="panel">
+  <p class="kicker">// your very own corner of the breach · mind the crime scene tape</p>
+  <h1 class="glitch sm" data-text="WELCOME, <%= user.username.toUpperCase() %>">WELCOME, <%= user.username.toUpperCase() %></h1>
+  <% if (me) { %>
+    <div class="kv"><span>id</span><b><%= me.id %></b><span>role</span><b><%= me.role %></b><span>bio</span><b><%= me.bio %></b></div>
+    <h3 class="h3">private note (private in the way a diary left on a bus is private)</h3>
+    <pre class="term"><%= me.private_note %></pre>
+  <% } else { %>
+    <div class="alert">Your token points to an operative who does not exist in the database. Either you forged this... or you're a ghost. Both are career paths here. We're not judging. We are taking notes.</div>
+  <% } %>
+  <h3 class="h3">session token &mdash; read the middle bit. it's not encrypted, it's just wearing sunglasses</h3>
+  <pre class="term small wrapline"><%= token %></pre>
+  <div class="row">
+    <a class="btn btn-ghost" href="/profile?id=<%= user.sub %>">Admire my profile</a>
+    <a class="btn btn-ghost" href="/admin">Admin panel (you're not admin. yet. growth mindset.)</a>
+  </div>
+</section>
+<%- include('partials/foot') %>
