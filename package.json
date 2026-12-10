@@ -1,5 +1,5 @@
 {
-  "name": "neon-breach",
+  "name": "null-void",
   "version": "1.0.0",
   "description": "Intentionally vulnerable cyberpunk web app for local pentest practice",
   "main": "server.js",

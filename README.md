@@ -51,8 +51,9 @@ The container is the blast radius. The app has genuine RCE; keeping it in a box 
 ### Reset / secure mode
 ```bash
 npm run reset-hard    # wipe captured flags, users, comments (HARD db)
-npm run secure        # every bug switches to its patched version — attack it and watch it fail
+npm run secure        # the core (easy-mode) bugs switch to their patched versions — attack them and watch them fail
 ```
+> Note: `secure` mode is for the **base vulnerabilities** — it shows the fixed code beside the vulnerable version. The HARD / NIGHTMARE challenges (#11–#104) only load in hard mode; secure mode simply doesn't mount them, so don't go looking for a "patched" padding oracle in there.
 
 ---
 
