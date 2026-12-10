@@ -1,8 +1,13 @@
-# NULL//VOID — HARD MODE Full Walkthrough (all 32 flags)
+# NULL//VOID — HARD MODE Full Walkthrough (core flags #1–#36)
 
 A **teaching walkthrough**: you are handed one URL (`http://127.0.0.1:8080`) and nothing else.
 This document takes you from that blank start, in the exact order a real pentester works, through
-every single flag — **how you'd discover it, how to exploit it, how to escalate, and how to fix it.**
+every flag in the **core hard-mode set (#1–#36)** — **how you'd discover it, how to exploit it, how
+to escalate, and how to fix it.**
+
+> The lab now ships **100 flags**. The 68 harder NIGHTMARE chains (#37–#104) are documented
+> separately in [`NIGHTMARE-GUIDE.md`](NIGHTMARE-GUIDE.md) and [`DOMAIN-WALKTHROUGH.md`](DOMAIN-WALKTHROUGH.md);
+> this file covers the foundational set you should master first.
 
 > Run the lab in hard mode first: `HARD_MODE=true node server.js`. Scoreboard is separate
 > (`data/neon-hard.db`). Hard mode removes all the easy give-aways (no `robots.txt`, no `.env`,

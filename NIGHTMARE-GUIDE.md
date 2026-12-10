@@ -276,4 +276,4 @@ Then restart the server. That restores `server.js`, the old `hard.js`/`extra.js`
   `flags-100.js`, a `BRIEFS` entry, and an exploit route returning `shardFor(id)`.
 - The expansion is **purely additive** — the undo backup above still restores the lab to its
   pre-NIGHTMARE state; deleting `flags-100.js` + `nm-expansion.js` (and their two `require`s in
-  `server.js`) drops you back to the 36-flag NIGHTMARE lab.
+  `server.js`) drops you back to the pre-expansion lab (the core flags #1–#36).
