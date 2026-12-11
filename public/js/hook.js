@@ -12,6 +12,12 @@
         if (!d.flag) return;
         var el = document.createElement('div');
         el.className = 'xss-flag';
+        if (d.voila) {
+          var v = document.createElement('p');
+          v.className = 'voila';
+          v.textContent = d.voila;
+          el.appendChild(v);
+        }
         if (d.poem) {
           var p = document.createElement('p');
           p.className = 'poem';

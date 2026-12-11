@@ -204,11 +204,13 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); box-shadow
 .flagbox code { font-size: 18px; background: var(--paper); color: var(--ink); border: none; border-radius: 5px; padding: 2px 8px; }
 
 /* a capture = poem (poems.js) + flag + next-flag line: the one deliberate colour on the site */
-.poem { margin: 28px 0 0; color: #c1121f; font: 600 clamp(17px, 2.2vw, 21px)/1.55 var(--sans); text-wrap: balance; }
+.voila { margin: 28px 0 0; color: #c1121f; font: 400 clamp(24px, 3.4vw, 34px)/1.2 var(--display); }
+.poem { margin: 10px 0 0; color: #c1121f; font: 600 clamp(17px, 2.2vw, 21px)/1.55 var(--sans); text-wrap: balance; }
 .poem span { display: block; }
 .poem + .flagbox { margin: 16px 0; }
 .flagbox.captured code { color: #c1121f; font-weight: 700; }
 .next-flag { margin: 0 0 28px; color: #c1121f; font: 600 14px/1.6 var(--mono); }
+.xss-flag .voila { margin: 0 0 8px; color: inherit; font-size: 20px; }
 .xss-flag .poem { margin: 0 0 12px; color: inherit; font-size: 16px; }
 .xss-flag .next-flag { margin: 12px 0 0; color: inherit; font-size: 12px; }
 

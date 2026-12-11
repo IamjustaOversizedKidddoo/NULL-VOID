@@ -47,7 +47,8 @@ function nextLine(id) {
   const where = HARD && ![2, 3].includes(next.id) ? `GET /vault?id=${next.id}` : 'HINTS.md';
   return `Next: flag #${next.id}, "${next.name}" (${next.category}). Hint: ${where}`;
 }
-const captureFor = (id) => ({ id, poem: poemFor(id), next: nextLine(id) });
+const VOILA = "et' voilà !!!"; // shown above every poem
+const captureFor = (id) => ({ id, voila: VOILA, poem: poemFor(id), next: nextLine(id) });
 // Exactly one flag in the text = a capture. Several = someone read flags.js, which is not hacking.
 app.locals.captureIn = (text) => {
   const hits = FLAGS.filter((f) => String(text || '').includes(f.flag));
@@ -68,7 +69,7 @@ app.use((req, res, next) => {
     const c = app.locals.captureIn(body);
     if (c && !res.headersSent) {
       const bar = '='.repeat(64);
-      const lines = [bar, `  FLAG #${c.id} CAPTURED`, bar, '', ...c.poem.map((l) => '  ' + l), '', `  ${c.flag}`, '', `  ${c.next}`, bar];
+      const lines = [bar, `  FLAG #${c.id} CAPTURED`, bar, '', `  ${c.voila}`, '', ...c.poem.map((l) => '  ' + l), '', `  ${c.flag}`, '', `  ${c.next}`, bar];
       body = Buffer.concat([body, Buffer.from('\n\n' + lines.map((l) => `\x1b[1;31m${l}\x1b[0m`).join('\n') + '\n')]);
       res.setHeader('Content-Length', body.length);
     }

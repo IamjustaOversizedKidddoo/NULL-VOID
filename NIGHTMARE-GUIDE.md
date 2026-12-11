@@ -72,7 +72,7 @@ key = hashlib.sha256(shard.encode()).digest()
 b = base64.b64decode(sealed)
 flag = "".join(chr(c ^ key[i % len(key)]) for i, c in enumerate(b))
 # poem, flag and next-flag line, all in red
-print("\033[1;31m" + "\n".join((reply.get("poem") or []) + ["", flag, "", reply.get("next", "")]) + "\033[0m")
+print("\033[1;31m" + "\n".join([reply.get("voila", ""), ""] + (reply.get("poem") or []) + ["", flag, "", reply.get("next", "")]) + "\033[0m")
 ```
 So the pattern for any flag becomes: **exploit → copy the shard → `python3 nmsolve.py <id> <shard>`**.
 
