@@ -91,6 +91,8 @@ Finish all 100 and you've rehearsed, hands-on, roughly a full web-app-pentest cu
 5. DECODE   XOR with sha256(shard) → NEON{...}
 ```
 
+Every capture comes with a four-line rhyme, in red above the flag, that teaches the bug, mocks you a little, and shoves you at the next one. They live in `poems.js`. Reading them early is a spoiler, and the poems will know.
+
 The one-request flags take 40 milliseconds. The padding oracle takes a minute and ~6,247 requests. Both count exactly the same on the scoreboard. Life is unfair; so is this.
 
 ---

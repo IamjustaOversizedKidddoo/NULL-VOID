@@ -5,6 +5,7 @@
   <% if (me) { %>
     <div class="kv"><span>id</span><b><%= me.id %></b><span>role</span><b><%= me.role %></b><span>bio</span><b><%= me.bio %></b></div>
     <h3 class="h3">private note (private in the way a diary left on a bus is private)</h3>
+    <%- include('partials/poem', { text: me.private_note }) %>
     <pre class="term"><%= me.private_note %></pre>
   <% } else { %>
     <div class="alert">Your token points to an operative who does not exist in the database. Either you forged this... or you're a ghost. Both are career paths here. We're not judging. We are taking notes.</div>

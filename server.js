@@ -21,6 +21,7 @@ const X100_FLAGS = require('./flags-100'); // #37-#104 (NIGHTMARE-100 expansion)
 // flags stay reachable, plus the hard + extra + expansion flags.
 const HARD_BASE_IDS = [2, 3, 5, 6, 7, 9];
 const FLAGS = HARD ? BASE_FLAGS.filter((f) => HARD_BASE_IDS.includes(f.id)).concat(HARD_FLAGS).concat(EXTRA_FLAGS).concat(X100_FLAGS) : BASE_FLAGS;
+const { poemFor } = require('./poems');
 const { mountHard } = require('./hard');
 const { mountExtra } = require('./extra');
 const { mountNightmare } = require('./nightmare');
@@ -36,6 +37,11 @@ seedIfEmpty();
 const app = express();
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
+// views/partials/poem.ejs uses this: the poem for whichever flag appears in the text, else null
+app.locals.poemIn = (text) => {
+  const hit = FLAGS.find((f) => String(text || '').includes(f.flag));
+  return hit ? poemFor(hit.id) : null;
+};
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(cookieParser());
@@ -290,18 +296,18 @@ app.post('/api/xss', (req, res) => {
   if (u.pathname === '/search') {
     const raw = u.searchParams.get('q') || '';
     const reflected = HARD ? naiveFilter(raw) : raw;
-    if (XSS_RE.test(reflected)) return res.json({ flag: HARD ? flag(17) : flag(4) });
+    if (XSS_RE.test(reflected)) { const id = HARD ? 17 : 4; return res.json({ flag: flag(id), poem: poemFor(id) }); }
   }
   // stored XSS in blog comments (both modes)
   const m = u.pathname.match(/^\/blog\/(\d+)$/);
   if (m) {
     const bad = db.prepare('SELECT body FROM comments WHERE post_id = ?').all(Number(m[1])).some((c) => XSS_RE.test(c.body));
-    if (bad) return res.json({ flag: flag(5) });
+    if (bad) return res.json({ flag: flag(5), poem: poemFor(5) });
   }
   // HARD: stored XSS via uploaded file (svg/html served with its real content-type)
   if (HARD && u.pathname.startsWith('/uploads/')) {
     const f = path.join(uploadsDir, path.basename(u.pathname));
-    try { if (XSS_RE.test(fs.readFileSync(f, 'utf8'))) return res.json({ flag: flag(18) }); } catch {}
+    try { if (XSS_RE.test(fs.readFileSync(f, 'utf8'))) return res.json({ flag: flag(18), poem: poemFor(18) }); } catch {}
   }
   res.json({ flag: null });
 });
@@ -427,7 +433,7 @@ app.post('/scoreboard', (req, res) => {
   const hit = FLAGS.find((f) => f.flag === submitted);
   if (!hit) return scoreboard(req, res, { ok: false, text: 'Invalid flag. That is not a flag, that is a cry for help. Keep digging.' });
   db.prepare('INSERT OR IGNORE INTO solves (flag_id) VALUES (?)').run(hit.id);
-  scoreboard(req, res, { ok: true, text: `Flag #${hit.id} captured: ${FUNNY[hit.id] || hit.name}. Absolute menace. Well done.` });
+  scoreboard(req, res, { ok: true, id: hit.id, flag: hit.flag, text: `Flag #${hit.id} captured: ${FUNNY[hit.id] || hit.name}. Absolute menace. Well done.` });
 });
 
 if (HARD) mountExtra(app, { db, express, flag, baseDir: __dirname, requireLogin });

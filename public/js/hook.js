@@ -12,7 +12,17 @@
         if (!d.flag) return;
         var el = document.createElement('div');
         el.className = 'xss-flag';
-        el.textContent = 'XSS CONFIRMED  ' + d.flag;
+        if (d.poem) {
+          var p = document.createElement('p');
+          p.className = 'poem';
+          d.poem.forEach(function (line) {
+            var s = document.createElement('span');
+            s.textContent = line;
+            p.appendChild(s);
+          });
+          el.appendChild(p);
+        }
+        el.appendChild(document.createTextNode('XSS CONFIRMED  ' + d.flag));
         (document.body || document.documentElement).appendChild(el);
       })
       .catch(function () {});
