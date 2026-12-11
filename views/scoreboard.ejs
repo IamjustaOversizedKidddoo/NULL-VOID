@@ -3,10 +3,7 @@
 <h1 class="glitch sm" data-text="SCOREBOARD">SCOREBOARD</h1>
 <div class="progress"><i style="width: <%= flagTotal ? Math.round(solvedCount / flagTotal * 100) : 0 %>%"></i></div>
 <% if (message) { %><div class="alert <%= message.ok ? 'ok' : '' %>"><%= message.text %></div><% } %>
-<% if (message && message.flag) { %>
-<%- include('partials/poem', { text: message.flag }) %>
-<div class="flagbox"><span>FLAG #<%= message.id %></span><code><%= message.flag %></code></div>
-<% } %>
+<%- include('partials/capture', { text: message && message.flag }) %>
 <p class="dim">Found a flag? Feed it to the box. It is a picky eater and only accepts things shaped like <code>NEON{...}</code>. Pasting "pls" will not work. We checked.</p>
 <form method="post" action="/scoreboard" class="form inline">
   <input name="flag" placeholder="NEON{...}" required>

@@ -3,8 +3,8 @@
   <p class="kicker">// root console · congratulations, you're the boss now. please don't fire everyone.</p>
   <h1 class="glitch" data-text="YOU OWN THE VOID">YOU OWN THE VOID</h1>
   <p class="dim">The entire company, handed over because a piece of text said "trust me bro". Somewhere a CISO just sat up in bed, sweating, and doesn't know why. Somewhere else, Kevin is still at lunch.</p>
-  <%- include('partials/poem', { text: flag }) %>
-  <div class="flagbox"><span>FLAG #8</span><code><%= flag %></code></div>
+  <%- include('partials/capture', { text: flag }) %>
+  <% if (!captureIn(flag)) { %><div class="flagbox"><span>FLAG #8</span><code><%= flag %></code></div><% } %>
   <h3 class="h3">operative database · passwords in glorious plaintext, stored with the care of a sticky note on a monitor</h3>
   <table class="tbl">
     <tr><th>id</th><th>handle</th><th>passphrase</th><th>role</th></tr>

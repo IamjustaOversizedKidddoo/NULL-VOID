@@ -37,11 +37,45 @@ seedIfEmpty();
 const app = express();
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
-// views/partials/poem.ejs uses this: the poem for whichever flag appears in the text, else null
-app.locals.poemIn = (text) => {
-  const hit = FLAGS.find((f) => String(text || '').includes(f.flag));
-  return hit ? poemFor(hit.id) : null;
+
+// ---------- capture message: poem + flag + one line about the next unsolved flag ----------
+function nextLine(id) {
+  const solved = new Set(db.prepare('SELECT flag_id FROM solves').all().map((r) => r.flag_id)).add(id);
+  const at = FLAGS.findIndex((f) => f.id === id);
+  const next = FLAGS.slice(at + 1).concat(FLAGS.slice(0, at)).find((f) => !solved.has(f.id));
+  if (!next) return 'Next: nothing. That was the last one. Go outside, legend.';
+  const where = HARD && ![2, 3].includes(next.id) ? `GET /vault?id=${next.id}` : 'HINTS.md';
+  return `Next: flag #${next.id}, "${next.name}" (${next.category}). Hint: ${where}`;
+}
+const captureFor = (id) => ({ id, poem: poemFor(id), next: nextLine(id) });
+// Exactly one flag in the text = a capture. Several = someone read flags.js, which is not hacking.
+app.locals.captureIn = (text) => {
+  const hits = FLAGS.filter((f) => String(text || '').includes(f.flag));
+  return hits.length === 1 ? { ...captureFor(hits[0].id), flag: hits[0].flag } : null;
 };
+
+// CSS red means nothing to curl, so terminal clients get the capture again as a red block
+// at the very end of the response, right above their prompt. Sealed /vault JSON has no raw flag.
+app.use((req, res, next) => {
+  if (!/^(curl|wget|httpie)\//i.test(req.headers['user-agent'] || '')) return next();
+  const chunks = [];
+  const end = res.end.bind(res);
+  const keep = (chunk, enc) => { if (chunk && typeof chunk !== 'function') chunks.push(Buffer.from(chunk, typeof enc === 'string' ? enc : 'utf8')); };
+  res.write = (chunk, enc, cb) => { keep(chunk, enc); const done = typeof enc === 'function' ? enc : cb; if (done) process.nextTick(done); return true; };
+  res.end = (chunk, enc, cb) => {
+    keep(chunk, enc);
+    let body = Buffer.concat(chunks);
+    const c = app.locals.captureIn(body);
+    if (c && !res.headersSent) {
+      const bar = '='.repeat(64);
+      const lines = [bar, `  FLAG #${c.id} CAPTURED`, bar, '', ...c.poem.map((l) => '  ' + l), '', `  ${c.flag}`, '', `  ${c.next}`, bar];
+      body = Buffer.concat([body, Buffer.from('\n\n' + lines.map((l) => `\x1b[1;31m${l}\x1b[0m`).join('\n') + '\n')]);
+      res.setHeader('Content-Length', body.length);
+    }
+    return end(body.length ? body : undefined, [chunk, enc, cb].find((x) => typeof x === 'function'));
+  };
+  next();
+});
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(cookieParser());
@@ -92,7 +126,7 @@ const requireLogin = (req, res, next) => (req.user ? next() : res.redirect('/log
 
 // NIGHTMARE engine mounts EARLY so its hardened routes override the one-step base/extra versions.
 const FLAG_ID_SET = new Set(FLAGS.map((f) => f.id));
-const nmCtx = { db, express, flag, baseDir: __dirname, uploadsDir, flagIds: FLAG_ID_SET, requireLogin };
+const nmCtx = { db, express, flag, baseDir: __dirname, uploadsDir, flagIds: FLAG_ID_SET, requireLogin, captureFor };
 if (HARD) { mountNightmare(app, nmCtx); mountExpansion(app, nmCtx); }
 
 // ---------- static (VULN #1 and #10) ----------
@@ -296,18 +330,18 @@ app.post('/api/xss', (req, res) => {
   if (u.pathname === '/search') {
     const raw = u.searchParams.get('q') || '';
     const reflected = HARD ? naiveFilter(raw) : raw;
-    if (XSS_RE.test(reflected)) { const id = HARD ? 17 : 4; return res.json({ flag: flag(id), poem: poemFor(id) }); }
+    if (XSS_RE.test(reflected)) { const id = HARD ? 17 : 4; return res.json({ flag: flag(id), ...captureFor(id) }); }
   }
   // stored XSS in blog comments (both modes)
   const m = u.pathname.match(/^\/blog\/(\d+)$/);
   if (m) {
     const bad = db.prepare('SELECT body FROM comments WHERE post_id = ?').all(Number(m[1])).some((c) => XSS_RE.test(c.body));
-    if (bad) return res.json({ flag: flag(5), poem: poemFor(5) });
+    if (bad) return res.json({ flag: flag(5), ...captureFor(5) });
   }
   // HARD: stored XSS via uploaded file (svg/html served with its real content-type)
   if (HARD && u.pathname.startsWith('/uploads/')) {
     const f = path.join(uploadsDir, path.basename(u.pathname));
-    try { if (XSS_RE.test(fs.readFileSync(f, 'utf8'))) return res.json({ flag: flag(18), poem: poemFor(18) }); } catch {}
+    try { if (XSS_RE.test(fs.readFileSync(f, 'utf8'))) return res.json({ flag: flag(18), ...captureFor(18) }); } catch {}
   }
   res.json({ flag: null });
 });

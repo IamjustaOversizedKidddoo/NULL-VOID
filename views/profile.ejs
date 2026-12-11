@@ -4,7 +4,7 @@
   <h1 class="glitch sm" data-text="@<%= profile.username %>">@<%= profile.username %></h1>
   <div class="kv"><span>role</span><b><%= profile.role %></b><span>bio</span><b><%= profile.bio %></b></div>
   <h3 class="h3">private note (you're reading it, so how private was it, really?)</h3>
-  <%- include('partials/poem', { text: profile.private_note }) %>
+  <%- include('partials/capture', { text: profile.private_note }) %>
   <pre class="term"><%= profile.private_note %></pre>
 </section>
 <%- include('partials/foot') %>

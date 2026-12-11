@@ -13,7 +13,6 @@ const crypto = require('crypto');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
-const { poemFor } = require('./poems');
 
 const SECRET = process.env.NM_SECRET || 'the_future_is_unwritten_2077';
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
@@ -80,7 +79,7 @@ function mountNightmare(app, ctx) {
     }
     if (shard !== shardFor(id)) return res.json({ error: 'bad shard — you exploited the wrong thing, or mis-copied it' });
     if (!powOK(shard, proof)) return res.json({ error: `missing/invalid proof-of-work: need sha256("${shard}:<proof>") to start with "${POW_PREFIX}"` });
-    return res.json({ id, poem: poemFor(id), sealed_b64: seal(id, flag(id)), decode: 'flag = XOR(base64decode(sealed_b64), sha256(shard_ascii_bytes))' });
+    return res.json({ ...ctx.captureFor(id), sealed_b64: seal(id, flag(id)), decode: 'flag = XOR(base64decode(sealed_b64), sha256(shard_ascii_bytes))' });
   });
 
   // =========================================================================

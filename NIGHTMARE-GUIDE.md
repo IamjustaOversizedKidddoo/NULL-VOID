@@ -48,7 +48,7 @@ Every hard flag follows the **same five steps**:
 4. **REDEEM** — `POST /vault {id, shard, proof}` → a **sealed** (XOR-encrypted) flag, base64.
 5. **DECODE** — `flag = XOR( base64decode(sealed_b64), sha256(shard_ascii) )`.
 
-The redeem reply also carries a `poem`: four rhyming lines on what the bug teaches and how to fix it.
+The redeem reply also carries a `poem`: four rhyming lines on what the bug teaches, and `next`: one line pointing at your next unsolved flag.
 
 The real `NEON{...}` never appears in any HTTP response — only its XOR-sealed form does.
 
@@ -70,8 +70,9 @@ reply = json.loads(urllib.request.urlopen(req).read())
 sealed = reply["sealed_b64"]
 key = hashlib.sha256(shard.encode()).digest()
 b = base64.b64decode(sealed)
-print("\033[31m" + "\n".join(reply.get("poem") or []) + "\033[0m\n")  # the flag's poem, in red
-print("".join(chr(c ^ key[i % len(key)]) for i, c in enumerate(b)))
+flag = "".join(chr(c ^ key[i % len(key)]) for i, c in enumerate(b))
+# poem, flag and next-flag line, all in red
+print("\033[1;31m" + "\n".join((reply.get("poem") or []) + ["", flag, "", reply.get("next", "")]) + "\033[0m")
 ```
 So the pattern for any flag becomes: **exploit → copy the shard → `python3 nmsolve.py <id> <shard>`**.
 

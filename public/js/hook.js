@@ -23,6 +23,12 @@
           el.appendChild(p);
         }
         el.appendChild(document.createTextNode('XSS CONFIRMED  ' + d.flag));
+        if (d.next) {
+          var n = document.createElement('p');
+          n.className = 'next-flag';
+          n.textContent = d.next;
+          el.appendChild(n);
+        }
         (document.body || document.documentElement).appendChild(el);
       })
       .catch(function () {});
