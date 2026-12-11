@@ -22,6 +22,7 @@ const X100_FLAGS = require('./flags-100'); // #37-#104 (NIGHTMARE-100 expansion)
 const HARD_BASE_IDS = [2, 3, 5, 6, 7, 9];
 const FLAGS = HARD ? BASE_FLAGS.filter((f) => HARD_BASE_IDS.includes(f.id)).concat(HARD_FLAGS).concat(EXTRA_FLAGS).concat(X100_FLAGS) : BASE_FLAGS;
 const { poemFor } = require('./poems');
+const { taunt } = require('./taunts');
 const { mountHard } = require('./hard');
 const { mountExtra } = require('./extra');
 const { mountNightmare } = require('./nightmare');
@@ -38,14 +39,10 @@ const app = express();
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
-// ---------- capture message: poem + flag + one line about the next unsolved flag ----------
+// ---------- capture message: poem + flag + one taunt ----------
 function nextLine(id) {
   const solved = new Set(db.prepare('SELECT flag_id FROM solves').all().map((r) => r.flag_id)).add(id);
-  const at = FLAGS.findIndex((f) => f.id === id);
-  const next = FLAGS.slice(at + 1).concat(FLAGS.slice(0, at)).find((f) => !solved.has(f.id));
-  if (!next) return 'Next: nothing. That was the last one. Go outside, legend.';
-  const where = HARD && ![2, 3].includes(next.id) ? `GET /vault?id=${next.id}` : 'HINTS.md';
-  return `Next: flag #${next.id}, "${next.name}" (${next.category}). Hint: ${where}`;
+  return taunt(id, FLAGS.every((f) => solved.has(f.id)));
 }
 const VOILA = "et' voilà !!!"; // shown above every poem
 const captureFor = (id) => ({ id, voila: VOILA, poem: poemFor(id), next: nextLine(id) });

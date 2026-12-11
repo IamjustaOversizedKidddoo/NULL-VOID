@@ -203,7 +203,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); box-shadow
 .flagbox span { font-family: var(--mono); color: var(--on-dark-dim); font-size: 12px; font-weight: 700; letter-spacing: .1em; }
 .flagbox code { font-size: 18px; background: var(--paper); color: var(--ink); border: none; border-radius: 5px; padding: 2px 8px; }
 
-/* a capture = poem (poems.js) + flag + next-flag line: the one deliberate colour on the site */
+/* a capture = poem (poems.js) + flag + taunt (taunts.js): the one deliberate colour on the site */
 .voila { margin: 28px 0 0; color: #c1121f; font: 400 clamp(24px, 3.4vw, 34px)/1.2 var(--display); }
 .poem { margin: 10px 0 0; color: #c1121f; font: 600 clamp(17px, 2.2vw, 21px)/1.55 var(--sans); text-wrap: balance; }
 .poem span { display: block; }
