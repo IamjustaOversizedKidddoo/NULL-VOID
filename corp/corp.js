@@ -94,6 +94,50 @@ function mountCorp(app, ctx) {
   // ---- shared render: corporate chrome, no training banner ----
   const render = (res, view, locals) => res.render(path.posix.join('corp', view), Object.assign({ portal: null, cu: null }, locals));
 
+  // ---- realism layer (always on; does NOT fix any intended vuln) -------------
+  // Makes the company site behave like a real engagement target: no X-Powered-By
+  // giveaway, standard hardening headers (but deliberately NO Content-Security-
+  // Policy, so the stored-/reflected-XSS flags still fire), and a recon-flavour
+  // security.txt. Scoped to the corp surface so the training lab's base is
+  // untouched. None of this removes an intended finding — it just removes the
+  // trivial, unintended tells so pentesting takes a little real work.
+  const CORP_SURFACE = /^\/(company|careers|employee|hr|clients|console|\.well-known)(\/|$)/;
+  app.use((req, res, next) => {
+    if (!CORP_SURFACE.test(req.path)) return next();
+    res.removeHeader('X-Powered-By');
+    res.setHeader('Server', 'nginx');                       // decoy banner (recon flavour)
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
+  app.get('/.well-known/security.txt', (req, res) => {
+    res.type('text/plain').send(
+`Contact: mailto:security@nullvoid.corp
+Policy: https://nullvoid.corp/responsible-disclosure
+Preferred-Languages: en
+# NULL//VOID Corp runs a coordinated vulnerability disclosure program.
+# In scope: *.nullvoid.corp. Please throttle automated testing.
+`);
+  });
+
+  // ---- soft login rate-limit: a tarpit, not a wall ---------------------------
+  // After several failures from one source on one portal, impose a short cooldown.
+  // Generous enough that ordinary use never trips it, but a naive high-rate
+  // credential-stuffing run has to slow down and think — like the real thing.
+  const RL_MAX = 10, RL_WINDOW = 60000, RL_COOLDOWN = 20000;
+  const loginFails = new Map();
+  const rlKey = (req, pk) => (String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'local').split(',')[0].trim()) + '|' + pk;
+  const rlBlockedUntil = (req, pk) => { const e = loginFails.get(rlKey(req, pk)); return (e && e.until > Date.now()) ? e.until : 0; };
+  const rlFail = (req, pk) => {
+    const k = rlKey(req, pk), now = Date.now();
+    let e = loginFails.get(k);
+    if (!e || now - e.first > RL_WINDOW) e = { n: 0, first: now, until: 0 };
+    e.n++; if (e.n >= RL_MAX) e.until = now + RL_COOLDOWN;
+    loginFails.set(k, e);
+  };
+  const rlClear = (req, pk) => loginFails.delete(rlKey(req, pk));
+
   // ---- authentication (parameterized here; login-layer bugs come later) ----
   function authenticate(pk, user, pass) {
     user = String(user || ''); pass = String(pass || '');
@@ -119,13 +163,20 @@ function mountCorp(app, ctx) {
     });
     app.post(`${P.path}/login`, (req, res) => {
       const who = String(req.body.username || '');
+      const until = rlBlockedUntil(req, P.key);
+      if (until) {
+        res.set('Retry-After', String(Math.ceil((until - Date.now()) / 1000)));
+        return res.status(429).render(path.posix.join('corp', 'login'),
+          { portal: P, error: 'Too many sign-in attempts. Please wait a moment and try again.', who, cu: null });
+      }
       const r = authenticate(P.key, who, req.body.password);
       if (!r || r === 'forbidden') {
-        const error = r === 'forbidden'
-          ? 'Those credentials are valid, but this portal is for HR and managers only.'
-          : 'Sign-in failed. Check your credentials and try again.';
-        return res.status(401).render(path.posix.join('corp', 'login'), { portal: P, error, who, cu: null });
+        // generic message either way: never confirm that a username or password is valid
+        rlFail(req, P.key);
+        return res.status(401).render(path.posix.join('corp', 'login'),
+          { portal: P, error: 'Sign-in failed. Check your credentials and try again.', who, cu: null });
       }
+      rlClear(req, P.key);
       res.cookie(COOKIE[P.key], sign(r), { httpOnly: true, sameSite: 'lax' });
       res.redirect(P.home);
     });

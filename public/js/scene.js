@@ -21,12 +21,12 @@
   renderer.setClearColor(0x000000, 0);
 
   var scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0xffffff, 0.0062); // only softens the far horizon
+  scene.fog = new THREE.FogExp2(0x000000, 0.0062); // only softens the far horizon
 
   var camera = new THREE.PerspectiveCamera(58, 1, 0.1, 400);
   camera.position.set(0, 2, 58);
 
-  var INK = 0x0a0a0b;
+  var INK = 0xf1efe9;
 
   // ---- shared GLSL: 3D simplex noise (Ashima, public domain) ----
   var SNOISE = [
@@ -229,7 +229,7 @@
   // shaded terrain surface: flat-shaded so every facet catches the light (relief you can read)
   floor.add(new THREE.Mesh(
     new THREE.PlaneGeometry(340, 340, small ? 90 : 170, small ? 90 : 170),
-    waveify(new THREE.MeshStandardMaterial({ color: 0xefefec, roughness: 0.95, metalness: 0, flatShading: true, fog: true }), -0.25)
+    waveify(new THREE.MeshStandardMaterial({ color: 0x121214, roughness: 0.95, metalness: 0, flatShading: true, fog: true }), -0.25)
   ));
   floor.add(new THREE.Mesh(new THREE.PlaneGeometry(340, 340, small ? 56 : 110, small ? 56 : 110), waveify(wire(0.2), 0)));
 
@@ -262,9 +262,9 @@
   // ---- distant mountain ridges: layered silhouettes that fade into the haze ----
   var ridges = new THREE.Group(); scene.add(ridges);
   var ridgeDefs = [
-    { z: -105, base: -24, amp: 1.0, seed: 1.3, fill: 0xf1f1ef, line: 1 },
-    { z: -130, base: -24, amp: 1.35, seed: 4.1, fill: 0xf5f5f3, line: 0.85 },
-    { z: -158, base: -24, amp: 1.7, seed: 7.7, fill: 0xf8f8f7, line: 0.7 }
+    { z: -105, base: -24, amp: 1.0, seed: 1.3, fill: 0x141418, line: 1 },
+    { z: -130, base: -24, amp: 1.35, seed: 4.1, fill: 0x16161a, line: 0.85 },
+    { z: -158, base: -24, amp: 1.7, seed: 7.7, fill: 0x18181c, line: 0.7 }
   ];
   function ridgeHeight(x, s, amp) {
     return (7 * Math.sin(x * 0.021 + s) + 4.2 * Math.sin(x * 0.053 + s * 2.1) +
@@ -310,7 +310,7 @@
   function dotTex() {
     var c = document.createElement('canvas'); c.width = c.height = 32; var x = c.getContext('2d');
     var g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
-    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.45, 'rgba(0,0,0,0.85)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.45, 'rgba(255,255,255,0.85)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     x.fillStyle = g; x.fillRect(0, 0, 32, 32);
     var t = new THREE.Texture(c); t.needsUpdate = true; return t;
   }
