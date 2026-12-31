@@ -82,6 +82,13 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(cookieParser());
 
+// ---------- access gate (deployment safety wall) ----------
+// Off by default (local dev unchanged). Set GATE_PASSWORD / ALLOW_IPS / ACCESS_GATE to turn it
+// on when hosting off localhost, so this intentionally-vulnerable app is never open to strangers.
+if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY);
+const { accessGate } = require('./gate');
+app.use(accessGate());
+
 // ---------- tiny JWT (HS256) ----------
 const b64u = (s) => Buffer.from(s).toString('base64url');
 const hmac = (data) => crypto.createHmac('sha256', JWT_SECRET).update(data).digest('base64url');

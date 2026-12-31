@@ -91,9 +91,12 @@ Sign in at `/console/login`. Two operator accounts: `root.admin` / `C0ns0le-r00t
     guessable secret (`nullvoid-corp-sso-2077`). Forge an `nvc_con` cookie carrying
     `super:true` to unlock `/console/secrets`. SECURE mode uses a random key, so forgery fails.
 
-## Roadmap (next phase)
-- **Phase 5 — AWS packaging:** Postgres option, env-based secrets, an IP/login access gate so
-  the deliberately-vulnerable site is never open to strangers, one-command deploy notes.
+## Deployment (Phase 5)
+Packaging and the **safety access gate** are done — see [`DEPLOY.md`](DEPLOY.md).
+- One command: `cp .env.example .env` (set `GATE_PASSWORD`), then `docker compose up -d --build`.
+- The gate (`GATE_PASSWORD` / `ALLOW_IPS` / `ACCESS_GATE`) is an outer password/IP wall in front
+  of the whole app, separate from the lab's own broken logins. Off by default on localhost.
+- AWS options (Lightsail, App Runner, EC2) are in `DEPLOY.md`; all keep the gate in front.
 
 > Reminder: this app is intentionally vulnerable. Run it on localhost or a locked-down lab
-> only — never expose it to the public internet without an access gate.
+> only — never expose it to the public internet without the access gate enabled.

@@ -1,12 +1,28 @@
-# NULL//VOID lab in a container. Bound to localhost only on the host side.
-# Usage:  docker compose up --build    then open http://127.0.0.1:8080
+# One-command run:  docker compose up -d   (then open http://localhost:8080)
+# Set GATE_PASSWORD in a .env file next to this (see .env.example). The safety gate is ON.
 services:
   nullvoid:
     build: .
-    container_name: nullvoid-lab
-    # Host side is pinned to 127.0.0.1 so the intentionally-vulnerable app is never LAN-exposed.
+    image: null-void:latest
     ports:
-      - "127.0.0.1:8080:8080"
-    # The app has command injection and SSTI (real RCE). The container is the blast radius.
-    # Do NOT add network_mode: host, and do NOT remove the 127.0.0.1 prefix above.
-    restart: "no"
+      - "${BIND_ADDR:-127.0.0.1}:${HOST_PORT:-8080}:8080"
+    environment:
+      # ---- mode (pick one; default is easy/play) ----
+      HARD_MODE: "${HARD_MODE:-false}"
+      SECURE_MODE: "${SECURE_MODE:-false}"
+      # ---- safety gate (keep this ON for any non-localhost host) ----
+      ACCESS_GATE: "true"
+      GATE_PASSWORD: "${GATE_PASSWORD:?set GATE_PASSWORD in your .env file}"
+      ALLOW_IPS: "${ALLOW_IPS:-}"
+      # ---- app secrets (override the deliberately-weak defaults in a real deploy) ----
+      CORP_SECRET: "${CORP_SECRET:-}"
+      CORP_JWT_SECRET: "${CORP_JWT_SECRET:-}"
+      TRUST_PROXY: "1"
+    volumes:
+      - nullvoid-data:/app/data
+      - nullvoid-uploads:/app/uploads
+    restart: unless-stopped
+
+volumes:
+  nullvoid-data:
+  nullvoid-uploads:
