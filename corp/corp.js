@@ -7,10 +7,9 @@
 //     /clients   customer portal      cookie nvc_cli
 //     /console   platform admin       cookie nvc_con
 //  Vulnerabilities are embedded INSIDE ordinary features, not at labelled URLs.
-//  Phase 1: the Employee portal is fully built with three hidden bugs
-//  (UNION SQLi in the staff directory, payroll IDOR, oversharing HR API).
-//  The other three portals authenticate and have a landing; their deep
-//  features arrive in later phases. Everything here is fixed under SECURE_MODE.
+//  All four portals are built out (flags #201-#217): Employee (SQLi/IDOR/oversharing),
+//  HR (upload/XXE/mass-assign/stored-XSS), Customer (BOLA/XSS/logic/traversal/IDOR) and
+//  Console (privesc/SSRF/JWT-none/debug-leak/cookie-forgery). Everything is fixed under SECURE_MODE.
 //  Localhost / authorized-lab use only.
 // ============================================================================
 'use strict';
@@ -51,8 +50,11 @@ const PORTAL = {
 function mountCorp(app, ctx) {
   const { db, flag, baseDir } = ctx;
   const SECURE = !!ctx.SECURE;
-  // Weak on purpose — a later phase turns the signing key into a crackable-JWT finding.
-  const SECRET = process.env.CORP_SECRET || 'nullvoid-corp-sso-2077';
+  // Session signing key. In play mode it's a guessable constant on purpose (#217: an attacker
+  // who guesses it forges a cookie). SECURE mode uses a strong random key, so forgery fails.
+  const SECRET = process.env.CORP_SECRET || (SECURE ? crypto.randomBytes(32).toString('hex') : 'nullvoid-corp-sso-2077');
+  // Separate secret for the console API's JWTs (#215). Only used on the SECURE verify path.
+  const JWT_SECRET = process.env.CORP_JWT_SECRET || (SECURE ? crypto.randomBytes(32).toString('hex') : 'nullvoid-console-jwt-2077');
 
   seedCorp(db, flag);
 
@@ -101,7 +103,7 @@ function mountCorp(app, ctx) {
     }
     if (pk === 'con') {
       const r = db.prepare('SELECT * FROM corp_admins WHERE username = ? AND password = ?').get(user, pass);
-      return r ? { k: 'con', id: r.id, name: r.name, role: 'admin' } : null;
+      return r ? { k: 'con', id: r.id, name: r.name, role: 'admin', level: r.level || 'viewer' } : null;
     }
     const r = db.prepare('SELECT * FROM corp_employees WHERE username = ? AND password = ? AND active = 1').get(user, pass);
     if (!r) return null;
@@ -388,9 +390,108 @@ function mountCorp(app, ctx) {
     res.json(r);
   });
 
-  app.get('/console', needPortal(PORTAL.con), (req, res) => {
-    render(res, 'portal-stub', { portal: PORTAL.con, cu: req.cu, stats: [['Users', db.prepare('SELECT COUNT(*) AS n FROM corp_employees').get().n], ['Services', 2], ['Feature flags', 9]],
-      soon: ['User & role management', 'Feature flags & settings', 'Audit log viewer', 'Service tokens & secrets'] });
+  // ============================== PLATFORM CONSOLE + API ==============================
+  const con = needPortal(PORTAL.con);
+  const b64urlJson = (s) => { try { return JSON.parse(Buffer.from(s, 'base64url').toString()); } catch (e) { return null; } }; // for JWTs
+  const PRIV_ROLES = ['exec', 'manager', 'admin', 'root'];
+
+  // console API bearer-token check (#215). The play path trusts alg:none; SECURE requires HS256.
+  function apiPrincipal(req) {
+    const h = String(req.headers.authorization || '');
+    const tok = h.startsWith('Bearer ') ? h.slice(7) : '';
+    const parts = tok.split('.');
+    if (parts.length !== 3) return null;
+    const header = b64urlJson(parts[0]); const payload = b64urlJson(parts[1]);
+    if (!header || !payload) return null;
+    if (SECURE) {
+      if (header.alg !== 'HS256') return null;
+      const expect = crypto.createHmac('sha256', JWT_SECRET).update(parts[0] + '.' + parts[1]).digest('base64url');
+      if (parts[2].length !== expect.length || !crypto.timingSafeEqual(Buffer.from(parts[2]), Buffer.from(expect))) return null;
+      return payload;
+    }
+    // play: accept unsigned tokens (alg:none) — the whole point of the bug
+    if (header.alg === 'none') return payload;
+    const expect = crypto.createHmac('sha256', JWT_SECRET).update(parts[0] + '.' + parts[1]).digest('base64url');
+    return parts[2] === expect ? payload : null;
+  }
+
+  // simulated server-side fetch for the health-check feature (#214). No real network egress:
+  // internal/link-local hosts resolve to canned data; the metadata endpoint leaks creds.
+  function fakeFetch(u) {
+    let host;
+    try { host = new URL(u).hostname.toLowerCase(); } catch (e) { return { ok: false, body: `Invalid URL: ${u}` }; }
+    const INTERNAL = /^(169\.254\.|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|localhost$|::1$|metadata\.)/i;
+    const isMeta = host === '169.254.169.254' || host === 'metadata.nullvoid.internal';
+    if (SECURE && INTERNAL.test(host)) return { ok: false, body: `Blocked: ${host} is an internal/link-local address (SSRF protection).` };
+    if (isMeta) return { ok: true, body: `iam/security-credentials/nullvoid-console-role\n{\n  "Code": "Success",\n  "AccessKeyId": "ASIANULLVOIDCONSOLE",\n  "SecretAccessKey": "wJalr...EXAMPLE",\n  "Token": "${flag(214)}"\n}` };
+    return { ok: true, body: `GET ${u}\nHTTP/1.1 200 OK\n\n(health check passed — service reachable)` };
+  }
+
+  app.get('/console', con, (req, res) => {
+    const users = db.prepare('SELECT COUNT(*) AS n FROM corp_employees').get().n;
+    render(res, 'con-dashboard', { portal: PORTAL.con, cu: req.cu, users });
+  });
+
+  app.get('/console/users', con, (req, res) => {
+    const rows = db.prepare('SELECT id, name, username, role, dept FROM corp_employees ORDER BY id').all();
+    render(res, 'con-users', { portal: PORTAL.con, cu: req.cu, rows, result: null, leak: null });
+  });
+
+  // VULN #213 (broken access control): changing a role should be root-only, but the route only
+  // checks that you're logged in. A read-only operator can promote anyone — including to a
+  // privileged role. SECURE enforces the root level.
+  app.post('/console/users/:id/role', con, (req, res) => {
+    if (SECURE && req.cu.level !== 'root') {
+      return res.status(403).render(path.posix.join('corp', 'con-users'),
+        { portal: PORTAL.con, cu: req.cu, rows: db.prepare('SELECT id, name, username, role, dept FROM corp_employees ORDER BY id').all(),
+          result: 'Forbidden: changing roles requires the root level.', leak: null });
+    }
+    const emp = db.prepare('SELECT * FROM corp_employees WHERE id = ?').get(Number(req.params.id));
+    const role = String(req.body.role || '').trim();
+    let leak = null, result = 'No change.';
+    if (emp && role) {
+      db.prepare('UPDATE corp_employees SET role = ? WHERE id = ?').run(role, emp.id);
+      result = `${emp.name} is now "${role}".`;
+      if (req.cu.level !== 'root' && PRIV_ROLES.includes(role)) leak = flag(213); // escalated as a non-root operator
+    }
+    const rows = db.prepare('SELECT id, name, username, role, dept FROM corp_employees ORDER BY id').all();
+    render(res, 'con-users', { portal: PORTAL.con, cu: req.cu, rows, result, leak });
+  });
+
+  // Health check (#214 SSRF entry point).
+  app.get('/console/health', con, (req, res) => {
+    const url = String(req.query.url || '');
+    const out = url ? fakeFetch(url) : null;
+    render(res, 'con-health', { portal: PORTAL.con, cu: req.cu, url, out });
+  });
+
+  // Settings / feature flags page + a verbose config endpoint (#216 info disclosure).
+  app.get('/console/settings', con, (req, res) => {
+    const flags = { self_service_signup: true, beta_reports: false, verbose_debug: !SECURE, sso_enforced: true };
+    render(res, 'con-settings', { portal: PORTAL.con, cu: req.cu, flags });
+  });
+  app.get('/console/api/config', con, (req, res) => {
+    const cfg = { app: 'nullvoid-corp', env: SECURE ? 'production' : 'development', version: '2077.4.0',
+      flags: { self_service_signup: true, beta_reports: false, sso_enforced: true } };
+    if (!SECURE && (req.query.debug === '1' || req.query.verbose === '1')) {
+      cfg.internal = { build_token: flag(216), sso_cookie: Object.values(COOKIE), note: 'rotate signing keys before GA', db_file: process.env.DB_FILE || 'default' };
+    }
+    res.json(cfg);
+  });
+
+  // Console API (#215 JWT alg:none). Needs a Bearer token whose role is privileged.
+  app.get('/console/api/secrets', (req, res) => {
+    const who = apiPrincipal(req);
+    if (!who || !PRIV_ROLES.includes(String(who.role))) return res.status(401).json({ error: 'invalid or unprivileged token' });
+    res.json({ service_tokens: { github_pat: 'ghp_REDACTED', aws_access_key: 'AKIA_REDACTED', master: flag(215) } });
+  });
+
+  // VULN #217 (weak signing secret → cookie forgery): the service-token vault opens only for a
+  // session carrying super:true — a claim no login ever issues. Forging the weakly-signed cookie
+  // mints it. SECURE's random secret makes the forgery fail at verification.
+  app.get('/console/secrets', con, (req, res) => {
+    const unlocked = req.cu.super === true;
+    render(res, 'con-secrets', { portal: PORTAL.con, cu: req.cu, unlocked, leak: unlocked ? flag(217) : null });
   });
 
   console.log('NULL//VOID Corp mounted: /company + 4 portals (/employee /hr /clients /console)' + (SECURE ? ' [SECURE]' : ''));

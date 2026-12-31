@@ -1,4 +1,4 @@
-# NULL//VOID Corp — pentest guide (Phase 1)
+# NULL//VOID Corp — pentest guide (Phases 1-4: all four portals)
 
 The lab now has a realistic company front at **`/company`** with **four separate login
 portals**, each its own form, session cookie and role scope:
@@ -73,9 +73,25 @@ through the API-key IDOR below.
 12. **Account API — IDOR.** `GET /clients/api/account?org=<id>` returns any org's record —
     API key and secret included. Enumerate ids to reach the premium org's master secret.
 
-## Roadmap (next phases)
-- **Phase 4 — Platform console + API:** user/role management (privilege escalation), feature
-  flags, JWT/`kid`/`alg` attacks on the SSO cookie, SSRF to cloud metadata.
+## Phase 4 findings (Platform console + API)
+Sign in at `/console/login`. Two operator accounts: `root.admin` / `C0ns0le-r00t-2077`
+(level **root**) and `ops.viewer` / `ReadOnly!2077` (level **viewer**, read-only by intent).
+
+13. **User management — privilege escalation.** `POST /console/users/:id/role` checks only that
+    you're logged in, not your level. Sign in as the read-only `ops.viewer` and promote any
+    user to a privileged role (`root`/`admin`/`exec`/`manager`).
+14. **Service health — SSRF to metadata.** `GET /console/health?url=` fetches a URL server-side
+    with no egress filtering. Point it at `http://169.254.169.254/...` (or
+    `metadata.nullvoid.internal`) to pull cloud-role credentials.
+15. **Console API — JWT `alg:none`.** `GET /console/api/secrets` takes a `Bearer` JWT and
+    accepts `"alg":"none"`. Forge an unsigned token with `{"role":"root"}` to read the vault.
+16. **Settings — debug info disclosure.** `GET /console/api/config?debug=1` dumps internal
+    config (build token, cookie names, DB path) while `verbose_debug` is on.
+17. **Weak signing secret — cookie forgery.** Session cookies are `base64url(json).HMAC` with a
+    guessable secret (`nullvoid-corp-sso-2077`). Forge an `nvc_con` cookie carrying
+    `super:true` to unlock `/console/secrets`. SECURE mode uses a random key, so forgery fails.
+
+## Roadmap (next phase)
 - **Phase 5 — AWS packaging:** Postgres option, env-based secrets, an IP/login access gate so
   the deliberately-vulnerable site is never open to strangers, one-command deploy notes.
 

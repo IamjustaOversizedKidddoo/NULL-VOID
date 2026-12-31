@@ -1,0 +1,20 @@
+<%- include('../partials/corp-head', { pageTitle: 'Settings' }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">FEATURE FLAGS &amp; SETTINGS</p>
+  <h1>Platform configuration</h1>
+
+  <table class="corp-tbl">
+    <tr><th>Flag</th><th>Value</th></tr>
+    <% Object.keys(flags).forEach(function (k) { %>
+      <tr><td><%= k %></td><td><%= flags[k] ? 'on' : 'off' %></td></tr>
+    <% }) %>
+  </table>
+
+  <p class="dim" style="margin-top:16px">
+    Raw config is served at <code>GET /console/api/config</code>.
+    When <code>verbose_debug</code> is on, pass <code>?debug=1</code> for the full dump.
+  </p>
+</section>
+
+<%- include('../partials/corp-foot') %>

@@ -1,0 +1,22 @@
+<%- include('../partials/corp-head', { pageTitle: 'Service health' }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">SERVICE HEALTH</p>
+  <h1>Reachability probe</h1>
+  <p class="dim">Enter an internal service URL and the console will fetch it to confirm it's up.</p>
+
+  <div class="auth-box" style="max-width:640px">
+    <form method="get" action="/console/health" class="auth-form">
+      <label>URL<input name="url" value="<%= url %>" placeholder="http://10.0.0.5:8080/healthz"></label>
+      <button class="corp-btn" type="submit">Probe</button>
+    </form>
+  </div>
+
+  <% if (out) { %>
+    <%- include('../partials/capture', { text: out.body }) %>
+    <h2 class="corp-h2"><%= out.ok ? 'Response' : 'Error' %></h2>
+    <pre class="letter"><%= out.body %></pre>
+  <% } %>
+</section>
+
+<%- include('../partials/corp-foot') %>

@@ -17,4 +17,10 @@ module.exports = [
   { id: 210, name: 'Pay nothing, owe nothing',          category: 'Business logic (invoice tampering)',   flag: 'NEON{c0rp_1nv01c3_l0g1c_byp4ss}' },
   { id: 211, name: 'Downloads that wander off',         category: 'Path traversal / LFI (license files)', flag: 'NEON{c0rp_l1c3ns3_tr4v3rs4l}' },
   { id: 212, name: "Someone else's API keys",           category: 'IDOR (broken object auth, API keys)',  flag: 'NEON{c0rp_4p1k3y_1d0r_l34k}' },
+  // --- Phase 4: Platform console + API ---
+  { id: 213, name: 'Read-only, write-everything',        category: 'Broken access control (privilege escalation)', flag: 'NEON{c0rp_c0ns0l3_r0l3_pr1v3sc}' },
+  { id: 214, name: 'The console fetches for you',         category: 'SSRF (to cloud metadata)',             flag: 'NEON{c0rp_ssrf_m3t4d4t4_cr3ds}' },
+  { id: 215, name: 'A token that signs itself',          category: 'JWT alg:none (API auth bypass)',       flag: 'NEON{c0rp_jwt_4lg_n0n3_byp4ss}' },
+  { id: 216, name: 'Debug spills the beans',             category: 'Info disclosure (debug / verbose)',    flag: 'NEON{c0rp_d3bug_c0nf1g_l34k}' },
+  { id: 217, name: 'Forge your own badge',               category: 'Weak signing secret (cookie forgery)', flag: 'NEON{c0rp_w34k_s3cr3t_f0rg3ry}' },
 ];

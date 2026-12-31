@@ -488,6 +488,26 @@ Or every secret's yours a while.`,
 The org id was all it knew.
 Bind the owner to the call,
 Or hand your tenants' keys to all.`,
+  213: `They gave you "read", you read the lock,
+Then wrote yourself the master key stock.
+Check the rank on every write,
+Or viewers rule the console tonight.`,
+  214: `You asked the server, "fetch this friend,"
+It dialled the metadata end.
+Pin your egress, block the local,
+Or your cloud keys turn rather vocal.`,
+  215: `The header whispered "alg: none,"
+And lo, the guard was quite undone.
+Verify the sign, reject the bare,
+Or any claim will walk in there.`,
+  216: `You flipped on debug just to peek,
+It dumped the secrets you did seek.
+Keep verbose out of the prod,
+Or every config greets the squad.`,
+  217: `The secret was a guessable rhyme,
+So you forged a badge in record time.
+Sign with entropy, long and deep,
+Or the keys you cut are yours to keep.`,
 };
 
 // Flag id -> array of four lines (null if there is no poem for it).

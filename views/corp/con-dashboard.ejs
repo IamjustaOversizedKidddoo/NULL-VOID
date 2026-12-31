@@ -1,0 +1,24 @@
+<%- include('../partials/corp-head', { pageTitle: 'Platform console' }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">PLATFORM CONSOLE</p>
+  <h1>Operations</h1>
+  <p class="dim">Signed in as <%= cu.name %> · level <strong><%= cu.level %></strong>.</p>
+
+  <div class="stat-row">
+    <div class="stat-box"><span class="sn"><%= users %></span><span class="sl">Managed users</span></div>
+    <div class="stat-box"><span class="sn">2</span><span class="sl">Services</span></div>
+    <div class="stat-box"><span class="sn">4</span><span class="sl">Feature flags</span></div>
+  </div>
+
+  <div class="tile-grid">
+    <a class="tile" href="/console/users"><h3>User &amp; role management</h3><p>View users and change roles.</p></a>
+    <a class="tile" href="/console/health"><h3>Service health</h3><p>Probe an internal URL for reachability.</p></a>
+    <a class="tile" href="/console/settings"><h3>Feature flags &amp; settings</h3><p>Platform configuration.</p></a>
+    <a class="tile" href="/console/secrets"><h3>Service tokens &amp; secrets</h3><p>The signing and cloud vault.</p></a>
+  </div>
+
+  <p class="dim" style="margin-top:20px">API: <code>GET /console/api/secrets</code> (Bearer token) · <code>GET /console/api/config</code>.</p>
+</section>
+
+<%- include('../partials/corp-foot') %>

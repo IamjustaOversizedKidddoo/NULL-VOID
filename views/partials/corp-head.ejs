@@ -30,6 +30,12 @@
           <a href="/clients/invoices">Invoices</a>
           <a href="/clients/downloads">Downloads</a>
           <a href="/clients/account">Account</a>
+        <% } else if (portal.key === 'con') { %>
+          <a href="/console">Dashboard</a>
+          <a href="/console/users">Users</a>
+          <a href="/console/health">Health</a>
+          <a href="/console/settings">Settings</a>
+          <a href="/console/secrets">Secrets</a>
         <% } else { %>
           <a href="<%= portal.home %>">Dashboard</a>
         <% } %>

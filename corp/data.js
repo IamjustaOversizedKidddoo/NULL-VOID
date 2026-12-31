@@ -68,7 +68,8 @@ function customersSeed(F) {
 
 // admin console operator (separate from exec staff logins)
 const ADMINS = [
-  { u: 'root.admin', p: 'C0ns0le-r00t-2077', name: 'Platform Admin' },
+  { u: 'root.admin', p: 'C0ns0le-r00t-2077', name: 'Platform Admin', level: 'root' },
+  { u: 'ops.viewer', p: 'ReadOnly!2077',     name: 'Ops (read-only)', level: 'viewer' },
 ];
 
 function seedCorp(db, F) {
@@ -96,7 +97,7 @@ function seedCorp(db, F) {
       id INTEGER PRIMARY KEY AUTOINCREMENT, org_id INTEGER, number TEXT, amount_due INTEGER, status TEXT DEFAULT 'due'
     );
     CREATE TABLE IF NOT EXISTS corp_admins (
-      id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, password TEXT, name TEXT
+      id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, password TEXT, name TEXT, level TEXT DEFAULT 'viewer'
     );
     CREATE TABLE IF NOT EXISTS corp_applicants (
       id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, email TEXT, role_applied TEXT,
@@ -110,6 +111,8 @@ function seedCorp(db, F) {
   ['api_key TEXT', 'plan TEXT DEFAULT \'standard\'', 'secret TEXT'].forEach((col) => {
     try { db.exec(`ALTER TABLE corp_customers ADD COLUMN ${col}`); } catch (e) { /* already there */ }
   });
+  try { db.exec("ALTER TABLE corp_admins ADD COLUMN level TEXT DEFAULT 'viewer'"); } catch (e) { /* already there */ }
+  try { db.exec("UPDATE corp_admins SET level='root' WHERE username='root.admin' AND (level IS NULL OR level='viewer')"); } catch (e) {}
   // applicant tracking seed (independent of the employee seed below)
   if (db.prepare('SELECT COUNT(*) AS n FROM corp_applicants').get().n === 0) {
     const insApp = db.prepare('INSERT INTO corp_applicants (name, email, role_applied, cover_letter, resume_file) VALUES (?,?,?,?,?)');
@@ -164,8 +167,8 @@ function seedCorp(db, F) {
   insInv.run(custId.globex, 'INV-2077-0415', 48000, 'due');
   insInv.run(custId.initech, 'INV-2077-0416', 6000, 'due');
 
-  const insAdmin = db.prepare('INSERT INTO corp_admins (username, password, name) VALUES (?,?,?)');
-  ADMINS.forEach((a) => insAdmin.run(a.u, a.p, a.name));
+  const insAdmin = db.prepare('INSERT INTO corp_admins (username, password, name, level) VALUES (?,?,?,?)');
+  ADMINS.forEach((a) => insAdmin.run(a.u, a.p, a.name, a.level));
 }
 
 module.exports = { seedCorp, DEPTS };
