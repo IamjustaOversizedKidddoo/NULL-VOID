@@ -397,3 +397,7 @@ body.corp { background: #fff; background-image: none; }
 .corp-foot a { color: var(--ink); }
 .corp-foot .dim { color: var(--dim); }
 @media (max-width: 760px) { .corp-auth { grid-template-columns: 1fr; } }
+.letter { border: 1px solid var(--line-2); border-radius: 10px; padding: 16px 18px; background: var(--paper-2); font: 14px/1.6 var(--sans); white-space: pre-wrap; word-break: break-word; margin: 10px 0; }
+pre.letter { font-family: var(--mono); font-size: 13px; }
+.corp-page select { font: 15px var(--mono); padding: 11px 14px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff; }
+.corp-page textarea { font: 14px var(--mono); padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 9px; resize: vertical; }

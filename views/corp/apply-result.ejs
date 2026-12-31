@@ -1,0 +1,10 @@
+<%- include('../partials/corp-head', { pageTitle: 'Application received' }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">CAREERS</p>
+  <h1>Thanks, <%= name.split(' ')[0] %>.</h1>
+  <p class="corp-lead">Your application for <strong><%= role || 'a role at NULL//VOID' %></strong> has been received. Reference <strong>#<%= id %></strong>. Our People &amp; Culture team will review it and reach out if there's a fit.</p>
+  <p><a class="corp-btn ghost" href="/careers">Submit another</a> <a class="corp-btn" href="/company">Back to company</a></p>
+</section>
+
+<%- include('../partials/corp-foot') %>

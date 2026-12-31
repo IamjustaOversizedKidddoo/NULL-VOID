@@ -1,0 +1,19 @@
+<%- include('../partials/corp-head', { pageTitle: 'Applicants' }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">APPLICANT TRACKING</p>
+  <h1>Candidates</h1>
+  <p class="dim"><a href="/hr/applicants/import">Import from XML export →</a></p>
+  <table class="corp-tbl">
+    <tr><th>#</th><th>Name</th><th>Applied for</th><th>Email</th><th>Resume</th><th></th></tr>
+    <% rows.forEach(function (r) { %>
+      <tr>
+        <td><%= r.id %></td><td><%= r.name %></td><td><%= r.role_applied %></td><td><%= r.email %></td>
+        <td><% if (r.resume_file) { %><a href="/hr/applicants/<%= r.id %>/resume">view</a><% } else { %>—<% } %></td>
+        <td><a href="/hr/applicants/<%= r.id %>">Review</a></td>
+      </tr>
+    <% }) %>
+  </table>
+</section>
+
+<%- include('../partials/corp-foot') %>

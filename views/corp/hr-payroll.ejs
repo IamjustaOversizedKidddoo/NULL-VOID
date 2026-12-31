@@ -1,0 +1,22 @@
+<%- include('../partials/corp-head', { pageTitle: 'Payroll' }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">PAYROLL · 2077-11 RUN</p>
+  <h1>Compensation</h1>
+
+  <% if (canComp) { %>
+    <%- include('../partials/capture', { text: leak }) %>
+    <p class="dim">Executive compensation packet unlocked for this account.</p>
+  <% } else { %>
+    <p class="dim">Standard payroll view. The executive compensation packet is restricted.</p>
+  <% } %>
+
+  <table class="corp-tbl">
+    <tr><th>Name</th><th>Title</th><th>Dept</th><th>Annual</th></tr>
+    <% rows.forEach(function (r) { %>
+      <tr><td><%= r.name %></td><td><%= r.title %></td><td><%= r.dept %></td><td>$<%= (r.salary || 0).toLocaleString() %></td></tr>
+    <% }) %>
+  </table>
+</section>
+
+<%- include('../partials/corp-foot') %>

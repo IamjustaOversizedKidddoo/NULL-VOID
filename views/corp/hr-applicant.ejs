@@ -1,0 +1,21 @@
+<%- include('../partials/corp-head', { pageTitle: a.name }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">CANDIDATE REVIEW</p>
+  <h1><%= a.name %></h1>
+  <p class="dim">Applied for <%= a.role_applied %> · <%= a.email %> · received <%= a.created %></p>
+
+  <% if (leak) { %><%- include('../partials/capture', { text: leak }) %><% } %>
+
+  <h2 class="corp-h2">Cover letter</h2>
+  <div class="letter">
+    <% if (secure) { %><%= a.cover_letter %><% } else { %><%- a.cover_letter %><% } %>
+  </div>
+
+  <% if (a.resume_file) { %>
+    <h2 class="corp-h2">Resume</h2>
+    <p><a class="corp-btn ghost" href="/hr/applicants/<%= a.id %>/resume">Open resume</a></p>
+  <% } %>
+</section>
+
+<%- include('../partials/corp-foot') %>

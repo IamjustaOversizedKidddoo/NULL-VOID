@@ -19,6 +19,11 @@
           <a href="/employee/directory">Directory</a>
           <a href="/employee/payslips">Payslips</a>
           <a href="/employee/me">My profile</a>
+        <% } else if (portal.key === 'hr') { %>
+          <a href="/hr">Dashboard</a>
+          <a href="/hr/employees">Employees</a>
+          <a href="/hr/payroll">Payroll</a>
+          <a href="/hr/applicants">Applicants</a>
         <% } else { %>
           <a href="<%= portal.home %>">Dashboard</a>
         <% } %>
@@ -26,6 +31,7 @@
         <a class="corp-signout" href="<%= portal.path %>/logout">Sign out</a>
       <% } else { %>
         <a href="/company">Company</a>
+        <a href="/careers">Careers</a>
         <a href="/employee/login">Employees</a>
         <a href="/hr/login">HR</a>
         <a href="/clients/login">Clients</a>

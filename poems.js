@@ -452,6 +452,22 @@ An inbox number is not a throne.`,
 Hands out salaries, names and keys.
 Send what the screen shows, nothing more,
 Or the whole of HR walks out the door.`,
+  204: `A resume in, a script came too,
+It waved at HR, said "howdy-do".
+Check the bytes, not just the name,
+Or every reviewer plays your game.`,
+  205: `"Import my CV," said the file,
+Then read the server's disk a while.
+Kill the entities, close the door,
+Or XML reads your files for more.`,
+  206: `The edit form showed three mild fields,
+You sent a fourth, and watched the yields.
+Bind what you accept, not all,
+Or interns run the payroll hall.`,
+  207: `You applied with a poisoned pen,
+It fired when HR looked again.
+Escape your output, every time,
+Or a cover letter turns to crime.`,
 };
 
 // Flag id -> array of four lines (null if there is no poem for it).

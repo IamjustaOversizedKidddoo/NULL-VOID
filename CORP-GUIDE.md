@@ -39,9 +39,22 @@ Each is a real NEON flag; capturing shows the poem + flag + taunt as usual.
 3. **HR-sync API — excessive data exposure.** `/employee/api/directory` returns full records
    (salary, national id, password) the UI never shows. One service account's national id is a flag.
 
+## Phase 2 findings (HR / Payroll portal + public careers)
+Sign in at `/hr/login` (e.g. `h.okafor` / `People!First9` or `b.kelly` / `onboarding1`).
+A public job-application form lives at `/careers` (no login) — the attacker's entry point.
+
+4. **Resume upload — malicious file.** `/careers` blocks obvious script extensions but not
+   `.svg`/`.html`; the reviewer opens it at `/hr/applicants/:id/resume`, served inline, and it
+   executes. Upload an `<svg onload=...>` resume.
+5. **Resume XML import — XXE.** `/hr/applicants/import` parses pasted XML and resolves external
+   entities. A `SYSTEM` entity reads a file off disk (an executive-comp memo).
+6. **Employee edit — mass assignment.** `POST /hr/employees/:id` applies **every** submitted
+   field, not just the form's title/dept/salary. Send `can_see_comp=1` for your own account,
+   then open `/hr/payroll` to unlock the executive compensation packet.
+7. **Cover letter — stored XSS (applicant → HR).** A cover letter submitted at `/careers` is
+   rendered unescaped when HR reviews the candidate at `/hr/applicants/:id`.
+
 ## Roadmap (next phases)
-- **Phase 2 — HR / Payroll portal:** applicant tracking + resume upload (upload bypass, XXE,
-  path traversal), salary-band mass assignment, CSV export (formula injection), PTO approval logic.
 - **Phase 3 — Customer portal:** tickets (stored XSS, BOLA), invoices (business logic),
   license downloads (traversal/LFI), API keys (broken auth).
 - **Phase 4 — Platform console + API:** user/role management (privilege escalation), feature

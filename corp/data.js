@@ -86,7 +86,23 @@ function seedCorp(db, F) {
     CREATE TABLE IF NOT EXISTS corp_admins (
       id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, password TEXT, name TEXT
     );
+    CREATE TABLE IF NOT EXISTS corp_applicants (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, email TEXT, role_applied TEXT,
+      cover_letter TEXT, resume_file TEXT, created TEXT DEFAULT (datetime('now'))
+    );
   `);
+  // migrations for DBs seeded by Phase 1 (columns the HR edit form will under-protect)
+  ['clearance TEXT DEFAULT \'standard\'', 'can_see_comp INTEGER DEFAULT 0'].forEach((col) => {
+    try { db.exec(`ALTER TABLE corp_employees ADD COLUMN ${col}`); } catch (e) { /* already there */ }
+  });
+  // applicant tracking seed (independent of the employee seed below)
+  if (db.prepare('SELECT COUNT(*) AS n FROM corp_applicants').get().n === 0) {
+    const insApp = db.prepare('INSERT INTO corp_applicants (name, email, role_applied, cover_letter, resume_file) VALUES (?,?,?,?,?)');
+    insApp.run('Jordan Blake', 'jordan.blake@example.com', 'Security Analyst', 'Five years in blue-team SOC work. Keen to go purple.', null);
+    insApp.run('Sam Rivera', 'sam.rivera@example.com', 'Backend Engineer', 'I write boring code that never pages anyone at 3am.', null);
+    insApp.run('Casey Lin', 'casey.lin@example.com', 'Sales Engineer', 'Half salesperson, half engineer, zero slides over ten words.', null);
+  }
+
   if (db.prepare('SELECT COUNT(*) AS n FROM corp_employees').get().n > 0) return;
 
   const insDept = db.prepare('INSERT INTO corp_depts (code, name) VALUES (?, ?)');

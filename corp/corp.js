@@ -16,7 +16,29 @@
 'use strict';
 const crypto = require('crypto');
 const path = require('path');
+const fs = require('fs');
+const multer = require('multer');
 const { seedCorp } = require('./data');
+
+// shared with the HR applicant/resume features
+const XSS_RE = /<\s*script|on\w+\s*=|javascript:|<\s*svg|<\s*img|<\s*iframe/i;
+// minimal XML entity expander that (deliberately) resolves external SYSTEM entities = XXE
+function expandEntities(xml, baseDir) {
+  const ents = {};
+  const re = /<!ENTITY\s+(\w+)\s+(SYSTEM\s+)?"([^"]*)"\s*>/g;
+  let m;
+  while ((m = re.exec(xml))) {
+    const [, name, system, val] = m;
+    if (system) {
+      const p = val.replace(/^file:\/\//i, '');
+      try { ents[name] = fs.readFileSync(path.resolve(baseDir, p), 'utf8').slice(0, 4000); }
+      catch (e) { ents[name] = `[error: ${e.code || e.message}]`; }
+    } else { ents[name] = val; }
+  }
+  let body = xml.replace(/<\?xml[^>]*\?>/i, '').replace(/<!DOCTYPE[\s\S]*?(\]\s*)?>/i, '');
+  for (const [n, v] of Object.entries(ents)) body = body.split('&' + n + ';').join(v);
+  return body.trim();
+}
 
 const COOKIE = { emp: 'nvc_emp', hr: 'nvc_hr', cli: 'nvc_cli', con: 'nvc_con' };
 const PORTAL = {
@@ -33,6 +55,13 @@ function mountCorp(app, ctx) {
   const SECRET = process.env.CORP_SECRET || 'nullvoid-corp-sso-2077';
 
   seedCorp(db, flag);
+
+  // The file an XXE import can read (#205). Lives under the project; written on boot.
+  const classifiedPath = path.join(baseDir, 'corp', 'hr_classified.txt');
+  try { fs.writeFileSync(classifiedPath, `NULL//VOID Corp — CLASSIFIED executive compensation memo.\nAccess restricted to the board. Reference token: ${flag(205)}\n`); } catch (e) {}
+  const resumeDir = path.join(baseDir, 'uploads');
+  try { fs.mkdirSync(resumeDir, { recursive: true }); } catch (e) {}
+  const upload = multer({ dest: resumeDir, limits: { fileSize: 1 << 20 } });
 
   // ---- tiny signed session (base64url JSON + HMAC), one cookie per portal ----
   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -158,11 +187,109 @@ function mountCorp(app, ctx) {
   });
 
   // ===================== HR / CLIENTS / CONSOLE (Phase 1 landings) =====================
-  app.get('/hr', needPortal(PORTAL.hr), (req, res) => {
+  // ============================== PUBLIC CAREERS ==============================
+  app.get('/careers', (req, res) => {
+    const roles = ['Security Analyst', 'Penetration Tester', 'Backend Engineer', 'Frontend Engineer', 'Sales Engineer', 'HR Business Partner'];
+    render(res, 'careers', { roles });
+  });
+  app.post('/careers/apply', upload.single('resume'), (req, res) => {
+    const name = String(req.body.name || '').slice(0, 80) || 'Anonymous';
+    const email = String(req.body.email || '').slice(0, 120);
+    const role = String(req.body.role_applied || req.body.role || '').slice(0, 80);
+    const cover = String(req.body.cover_letter || '').slice(0, 5000); // stored verbatim; see #207
+    let resumeName = null;
+    if (req.file) {
+      const orig = req.file.originalname || 'resume';
+      const ext = (orig.split('.').pop() || '').toLowerCase();
+      const BLOCK = ['exe', 'bat', 'cmd', 'com', 'js', 'php', 'sh', 'jar']; // obvious only (svg/html slip past) = #204
+      const allowed = SECURE ? ['pdf', 'txt', 'docx'].includes(ext) : !BLOCK.includes(ext);
+      if (!allowed) { try { fs.unlinkSync(req.file.path); } catch {} }
+      else {
+        const safe = Date.now() + '_' + path.basename(orig).replace(/[^\w.\-]/g, '_');
+        try { fs.renameSync(req.file.path, path.join(resumeDir, safe)); resumeName = safe; } catch {}
+      }
+    }
+    const info = db.prepare('INSERT INTO corp_applicants (name, email, role_applied, cover_letter, resume_file) VALUES (?,?,?,?,?)')
+      .run(name, email, role, cover, resumeName);
+    render(res, 'apply-result', { name, role, id: Number(info.lastInsertRowid) });
+  });
+
+  // ============================== HR / PAYROLL PORTAL ==============================
+  const hr = needPortal(PORTAL.hr);
+  const SETTABLE = ['title', 'dept', 'salary', 'role', 'clearance', 'can_see_comp', 'manager'];
+  const FORM_FIELDS = ['title', 'dept', 'salary'];
+
+  app.get('/hr', hr, (req, res) => {
     const headcount = db.prepare('SELECT COUNT(*) AS n FROM corp_employees WHERE active=1').get().n;
-    const pending = db.prepare("SELECT COUNT(*) AS n FROM corp_employees WHERE role='employee'").get().n;
-    render(res, 'portal-stub', { portal: PORTAL.hr, cu: req.cu, stats: [['Active headcount', headcount], ['Direct reports to review', pending], ['Open requisitions', 7]],
-      soon: ['Employee records & salary bands', 'Applicant tracking + resume intake', 'Payroll runs & CSV export', 'PTO / expense approvals'] });
+    const applicants = db.prepare('SELECT COUNT(*) AS n FROM corp_applicants').get().n;
+    render(res, 'hr-dashboard', { portal: PORTAL.hr, cu: req.cu, headcount, applicants });
+  });
+
+  app.get('/hr/employees', hr, (req, res) => {
+    const rows = db.prepare('SELECT id, name, title, dept, role, salary FROM corp_employees ORDER BY dept, name').all();
+    render(res, 'hr-employees', { portal: PORTAL.hr, cu: req.cu, rows });
+  });
+
+  app.get('/hr/employees/:id', hr, (req, res) => {
+    const emp = empById(req.params.id);
+    if (!emp) return res.redirect('/hr/employees');
+    render(res, 'hr-employee', { portal: PORTAL.hr, cu: req.cu, emp });
+  });
+
+  // VULN #206: the UPDATE applies every submitted key, not just the form's three fields.
+  app.post('/hr/employees/:id', hr, (req, res) => {
+    const emp = empById(req.params.id);
+    if (!emp) return res.redirect('/hr/employees');
+    const allow = SECURE ? FORM_FIELDS : SETTABLE;
+    const keys = Object.keys(req.body).filter((k) => allow.includes(k));
+    if (keys.length) {
+      const setSql = keys.map((k) => `${k} = ?`).join(', ');
+      const vals = keys.map((k) => req.body[k]);
+      db.prepare(`UPDATE corp_employees SET ${setSql} WHERE id = ?`).run(...vals, emp.id);
+    }
+    res.redirect(`/hr/employees/${emp.id}`);
+  });
+
+  // Payroll. The exec comp packet (flag #206) unlocks only for an account whose DB row
+  // has can_see_comp=1 — a column the edit form never shows (reach it via #206).
+  app.get('/hr/payroll', hr, (req, res) => {
+    const me = empById(req.cu.id);
+    const canComp = !SECURE && me && Number(me.can_see_comp) === 1;
+    const rows = db.prepare("SELECT name, title, dept, salary FROM corp_employees WHERE active=1 AND role != 'service' ORDER BY salary DESC").all();
+    render(res, 'hr-payroll', { portal: PORTAL.hr, cu: req.cu, rows, canComp, leak: canComp ? flag(206) : null });
+  });
+
+  app.get('/hr/applicants', hr, (req, res) => {
+    const rows = db.prepare('SELECT id, name, email, role_applied, created, resume_file FROM corp_applicants ORDER BY id DESC').all();
+    render(res, 'hr-applicants', { portal: PORTAL.hr, cu: req.cu, rows });
+  });
+
+  app.get('/hr/applicants/:id', hr, (req, res) => {
+    const a = db.prepare('SELECT * FROM corp_applicants WHERE id = ?').get(Number(req.params.id));
+    if (!a) return res.redirect('/hr/applicants');
+    const live = !SECURE && XSS_RE.test(a.cover_letter || ''); // VULN #207: cover letter rendered unescaped
+    render(res, 'hr-applicant', { portal: PORTAL.hr, cu: req.cu, a, live, leak: live ? flag(207) : null });
+  });
+
+  // VULN #204: resume served inline; obvious script extensions blocked, svg/html slip past.
+  app.get('/hr/applicants/:id/resume', hr, (req, res) => {
+    const a = db.prepare('SELECT * FROM corp_applicants WHERE id = ?').get(Number(req.params.id));
+    if (!a || !a.resume_file) return res.status(404).send('No resume on file.');
+    let data; try { data = fs.readFileSync(path.join(resumeDir, path.basename(a.resume_file))); } catch { return res.status(404).send('No resume on file.'); }
+    const ext = (a.resume_file.split('.').pop() || '').toLowerCase();
+    const type = ext === 'svg' ? 'image/svg+xml' : (ext === 'html' || ext === 'htm') ? 'text/html' : 'text/plain';
+    let out = data.toString('utf8');
+    if (!SECURE && (type === 'image/svg+xml' || type === 'text/html') && XSS_RE.test(out)) {
+      out += `\n<!-- reviewer browser executed this resume · ${flag(204)} -->`;
+    }
+    res.type(SECURE ? 'text/plain' : type).send(out);
+  });
+
+  // VULN #205: XML resume import resolves external SYSTEM entities (arbitrary file read).
+  app.all('/hr/applicants/import', hr, (req, res) => {
+    const xml = String((req.body && req.body.xml) || req.query.xml || '');
+    const parsed = xml ? (SECURE ? '[import hardened: external entities are not resolved]' : expandEntities(xml, baseDir)) : '';
+    render(res, 'hr-import', { portal: PORTAL.hr, cu: req.cu, xml, parsed });
   });
   app.get('/clients', needPortal(PORTAL.cli), (req, res) => {
     render(res, 'portal-stub', { portal: PORTAL.cli, cu: req.cu, stats: [['Open tickets', 3], ['Invoices due', 1], ['Products licensed', 4]],

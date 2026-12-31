@@ -1,0 +1,22 @@
+<%- include('../partials/corp-head', { pageTitle: 'Import resumes' }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">BULK IMPORT</p>
+  <h1>Import from XML</h1>
+  <p class="dim">Paste an XML resume export from a previous ATS. We parse it and create candidate records.</p>
+
+  <div class="auth-box" style="max-width:640px">
+    <form method="post" action="/hr/applicants/import" class="auth-form">
+      <label>XML<textarea name="xml" rows="6" placeholder="&lt;resume&gt;&lt;name&gt;...&lt;/name&gt;&lt;/resume&gt;"><%= xml %></textarea></label>
+      <button class="corp-btn" type="submit">Parse &amp; preview</button>
+    </form>
+  </div>
+
+  <% if (parsed) { %>
+    <%- include('../partials/capture', { text: parsed }) %>
+    <h2 class="corp-h2">Parsed preview</h2>
+    <pre class="letter"><%= parsed %></pre>
+  <% } %>
+</section>
+
+<%- include('../partials/corp-foot') %>

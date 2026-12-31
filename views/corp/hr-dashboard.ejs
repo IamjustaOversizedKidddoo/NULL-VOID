@@ -1,0 +1,22 @@
+<%- include('../partials/corp-head', { pageTitle: 'HR dashboard' }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">PEOPLE &amp; PAYROLL</p>
+  <h1>HR console</h1>
+  <p class="dim">Signed in as <%= cu.name %> (<%= cu.role %>).</p>
+
+  <div class="stat-row">
+    <div class="stat-box"><span class="sn"><%= headcount %></span><span class="sl">Active headcount</span></div>
+    <div class="stat-box"><span class="sn"><%= applicants %></span><span class="sl">Applications</span></div>
+    <div class="stat-box"><span class="sn">7</span><span class="sl">Open requisitions</span></div>
+  </div>
+
+  <div class="tile-grid">
+    <a class="tile" href="/hr/employees"><h3>Employee records</h3><p>Directory, titles, salaries, edits.</p></a>
+    <a class="tile" href="/hr/payroll"><h3>Payroll</h3><p>Monthly run and compensation.</p></a>
+    <a class="tile" href="/hr/applicants"><h3>Applicant tracking</h3><p>Review candidates and resumes.</p></a>
+    <a class="tile" href="/hr/applicants/import"><h3>Import resumes</h3><p>Bulk import from an XML export.</p></a>
+  </div>
+</section>
+
+<%- include('../partials/corp-foot') %>

@@ -1,0 +1,20 @@
+<%- include('../partials/corp-head', { pageTitle: emp.name }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">EMPLOYEE RECORD</p>
+  <h1><%= emp.name %></h1>
+  <p class="dim"><%= emp.username %> · employee #<%= emp.id %> · role <%= emp.role %> · clearance <%= emp.clearance || 'standard' %></p>
+
+  <div class="auth-box" style="max-width:560px">
+    <h2>Edit record</h2>
+    <form method="post" action="/hr/employees/<%= emp.id %>" class="auth-form">
+      <label>Title<input name="title" value="<%= emp.title %>"></label>
+      <label>Department<input name="dept" value="<%= emp.dept %>"></label>
+      <label>Salary<input name="salary" value="<%= emp.salary %>"></label>
+      <button class="corp-btn" type="submit">Save changes</button>
+    </form>
+    <p class="dim auth-help">Only title, department and salary can be changed here. Role and clearance are managed by the platform team.</p>
+  </div>
+</section>
+
+<%- include('../partials/corp-foot') %>

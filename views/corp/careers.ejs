@@ -1,0 +1,25 @@
+<%- include('../partials/corp-head', { pageTitle: 'Careers' }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">CAREERS</p>
+  <h1>Join NULL//VOID Corp</h1>
+  <p class="corp-lead">We hire people who are relentlessly curious about how things break. Apply below — our People team reviews every application personally.</p>
+
+  <div class="auth-box" style="max-width:620px;margin-top:24px">
+    <h2>Application</h2>
+    <form method="post" action="/careers/apply" enctype="multipart/form-data" class="auth-form">
+      <label>Full name<input name="name" required></label>
+      <label>Email<input name="email" type="email" required></label>
+      <label>Role
+        <select name="role_applied">
+          <% roles.forEach(function (r) { %><option><%= r %></option><% }) %>
+        </select>
+      </label>
+      <label>Cover letter<textarea name="cover_letter" rows="5" placeholder="Tell us why you'd be a great fit."></textarea></label>
+      <label>Resume (PDF)<input name="resume" type="file"></label>
+      <button class="corp-btn" type="submit">Submit application</button>
+    </form>
+  </div>
+</section>
+
+<%- include('../partials/corp-foot') %>

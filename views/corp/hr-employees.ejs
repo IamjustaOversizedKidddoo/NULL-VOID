@@ -1,0 +1,19 @@
+<%- include('../partials/corp-head', { pageTitle: 'Employees' }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">EMPLOYEE RECORDS</p>
+  <h1>Employees</h1>
+  <p class="dim">HR and managers may view and edit records, including salary bands.</p>
+  <table class="corp-tbl">
+    <tr><th>#</th><th>Name</th><th>Title</th><th>Dept</th><th>Role</th><th>Salary</th><th></th></tr>
+    <% rows.forEach(function (r) { %>
+      <tr>
+        <td><%= r.id %></td><td><%= r.name %></td><td><%= r.title %></td><td><%= r.dept %></td>
+        <td><%= r.role %></td><td>$<%= (r.salary || 0).toLocaleString() %></td>
+        <td><a href="/hr/employees/<%= r.id %>">Edit</a></td>
+      </tr>
+    <% }) %>
+  </table>
+</section>
+
+<%- include('../partials/corp-foot') %>
