@@ -438,6 +438,20 @@ You rude, rude guest. Now bend more steel.`,
 You ran on strings and took a nap.
 What ships to phones is never hid:
 Is that your best? Go prove it, kid.`,
+
+  // --- NULL//VOID Corp portals (embedded in real features) ---------------------------
+  201: `The staff list showed you polished lies,
+Till UNION opened offboarded eyes.
+Glue your inputs, bind them tight,
+Or ghosts walk out into the night.`,
+  202: `Your payslip? Fine. But change the id,
+And read what the boss's bonus did.
+Check who's asking, not just who's known:
+An inbox number is not a throne.`,
+  203: `The sync API, so keen to please,
+Hands out salaries, names and keys.
+Send what the screen shows, nothing more,
+Or the whole of HR walks out the door.`,
 };
 
 // Flag id -> array of four lines (null if there is no poem for it).

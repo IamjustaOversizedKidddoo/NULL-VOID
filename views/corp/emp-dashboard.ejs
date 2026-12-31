@@ -1,0 +1,25 @@
+<%- include('../partials/corp-head', { pageTitle: 'Employee home' }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">EMPLOYEE INTRANET</p>
+  <h1>Welcome back, <%= cu.name.split(' ')[0] %>.</h1>
+  <% if (me) { %>
+    <p class="dim"><%= me.title %> · <%= me.dept %><% if (mgr) { %> · reports to <%= mgr.name %><% } %></p>
+  <% } %>
+
+  <div class="tile-grid">
+    <a class="tile" href="/employee/directory"><h3>Staff directory</h3><p>Find anyone across the company.</p></a>
+    <a class="tile" href="/employee/payslips"><h3>My payslips</h3><p>View and download your pay history.</p></a>
+    <a class="tile" href="/employee/me"><h3>My profile</h3><p>Your details on file with People &amp; Culture.</p></a>
+    <a class="tile" href="/company"><h3>Company home</h3><p>News, leadership and the public site.</p></a>
+  </div>
+
+  <h2 class="corp-h2">Announcements</h2>
+  <div class="note-list">
+    <div class="note"><strong>All-hands, Friday 16:00</strong><span class="dim">Ada will cover Q4 and the new client wins. Attendance expected.</span></div>
+    <div class="note"><strong>Security reminder</strong><span class="dim">Do not share credentials. The HR sync service has been noisy — IT is aware.</span></div>
+    <div class="note"><strong>Welcome</strong><span class="dim">Say hi to our newest summer intern in Engineering.</span></div>
+  </div>
+</section>
+
+<%- include('../partials/corp-foot') %>

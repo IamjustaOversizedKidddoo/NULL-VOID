@@ -17,16 +17,20 @@ const BASE_FLAGS = require('./flags');
 const HARD_FLAGS = require('./flags-hard');
 const EXTRA_FLAGS = require('./flags-extra');
 const X100_FLAGS = require('./flags-100'); // #37-#104 (NIGHTMARE-100 expansion)
+const CORP_FLAGS = require('./flags-corp'); // #201+ live inside the NULL//VOID Corp portals
 // In hard mode the trivial base vulns are replaced by harder variants; only these base
 // flags stay reachable, plus the hard + extra + expansion flags.
 const HARD_BASE_IDS = [2, 3, 5, 6, 7, 9];
-const FLAGS = HARD ? BASE_FLAGS.filter((f) => HARD_BASE_IDS.includes(f.id)).concat(HARD_FLAGS).concat(EXTRA_FLAGS).concat(X100_FLAGS) : BASE_FLAGS;
+// The corporate portals are the "real website" and ship in every mode, so their flags are
+// always in play (just fixed/uncapturable under SECURE_MODE, like the rest).
+const FLAGS = (HARD ? BASE_FLAGS.filter((f) => HARD_BASE_IDS.includes(f.id)).concat(HARD_FLAGS).concat(EXTRA_FLAGS).concat(X100_FLAGS) : BASE_FLAGS).concat(CORP_FLAGS);
 const { poemFor } = require('./poems');
 const { taunt } = require('./taunts');
 const { mountHard } = require('./hard');
 const { mountExtra } = require('./extra');
 const { mountNightmare } = require('./nightmare');
 const { mountExpansion } = require('./nm-expansion');
+const { mountCorp } = require('./corp/corp');
 const flag = (id) => FLAGS.find((f) => f.id === id).flag;
 const uploadsDir = path.join(__dirname, 'uploads');
 
@@ -469,6 +473,9 @@ app.post('/scoreboard', (req, res) => {
 });
 
 if (HARD) mountExtra(app, { db, express, flag, baseDir: __dirname, requireLogin });
+
+// The NULL//VOID Corp site + its four portals (always on, fixed under SECURE_MODE).
+mountCorp(app, { db, flag, SECURE, HARD, baseDir: __dirname });
 
 app.use((req, res) => res.status(404).render('404'));
 

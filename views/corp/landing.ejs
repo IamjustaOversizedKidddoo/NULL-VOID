@@ -1,0 +1,39 @@
+<%- include('../partials/corp-head', { pageTitle: 'Home' }) %>
+
+<section class="corp-hero">
+  <p class="corp-kicker">OFFENSIVE SECURITY · THREAT RESEARCH · MANAGED DEFENSE</p>
+  <h1>We break into things<br>so no one else can.</h1>
+  <p class="corp-lead">NULL//VOID Corp is a <%= count %>-person security firm running red-team engagements, continuous testing and managed detection for companies that cannot afford a bad day.</p>
+  <div class="corp-cta">
+    <a class="corp-btn" href="/employee/login">Employee sign in</a>
+    <a class="corp-btn ghost" href="/clients/login">Customer portal</a>
+  </div>
+</section>
+
+<section class="corp-portals">
+  <h2 class="corp-h2">Sign in</h2>
+  <div class="portal-grid">
+    <% portals.forEach(function (p) { %>
+      <a class="portal-card" href="<%= p.path %>/login">
+        <span class="pc-key"><%= p.key.toUpperCase() %></span>
+        <h3><%= p.title %></h3>
+        <p><%= p.tag %></p>
+        <span class="pc-go">Go to <%= p.path %>/login →</span>
+      </a>
+    <% }) %>
+  </div>
+</section>
+
+<section class="corp-leader">
+  <h2 class="corp-h2">Leadership</h2>
+  <div class="leader-grid">
+    <% heads.forEach(function (h) { %>
+      <div class="leader">
+        <div class="leader-av"><%= h.name.split(' ').map(function (w) { return w[0]; }).join('') %></div>
+        <div><strong><%= h.name %></strong><span class="dim"><%= h.title %> · <%= h.dept %></span></div>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<%- include('../partials/corp-foot') %>

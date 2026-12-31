@@ -1,0 +1,26 @@
+<%- include('../partials/corp-head', { pageTitle: portal.title }) %>
+
+<section class="corp-auth">
+  <div class="auth-aside">
+    <p class="corp-kicker"><%= portal.key.toUpperCase() %> PORTAL</p>
+    <h1><%= portal.title %></h1>
+    <p class="dim"><%= portal.tag %>. This area is monitored. Unauthorized access is prohibited.</p>
+    <ul class="auth-list">
+      <li>Single sign-on across NULL//VOID services</li>
+      <li>Session times out after inactivity</li>
+      <li>Report lost credentials to the service desk</li>
+    </ul>
+  </div>
+  <div class="auth-box">
+    <h2><%= portal.tag %></h2>
+    <% if (error) { %><div class="auth-error"><%= error %></div><% } %>
+    <form method="post" action="<%= portal.path %>/login" class="auth-form" autocomplete="off">
+      <label>Username<input name="username" value="<%= who %>" required autofocus></label>
+      <label>Password<input name="password" type="password" required></label>
+      <button class="corp-btn" type="submit">Sign in</button>
+    </form>
+    <p class="dim auth-help">Trouble signing in? Contact <a href="/clients/login">the service desk</a>.</p>
+  </div>
+</section>
+
+<%- include('../partials/corp-foot') %>

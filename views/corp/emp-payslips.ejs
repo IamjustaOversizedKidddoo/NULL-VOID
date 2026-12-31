@@ -1,0 +1,24 @@
+<%- include('../partials/corp-head', { pageTitle: 'Payslips' }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">PAYROLL</p>
+  <% if (who) { %>
+    <h1>Payslips — <%= who.name %></h1>
+    <p class="dim"><%= who.title %> · <%= who.dept %> · employee #<%= who.id %></p>
+
+    <% const scan = (slips || []).map(function (s) { return s.memo; }).join('\n'); %>
+    <%- include('../partials/capture', { text: scan }) %>
+
+    <table class="corp-tbl">
+      <tr><th>Period</th><th>Gross</th><th>Net</th><th>Memo</th></tr>
+      <% slips.forEach(function (s) { %>
+        <tr><td><%= s.period %></td><td>$<%= s.gross.toLocaleString() %></td><td>$<%= s.net.toLocaleString() %></td><td><%= s.memo %></td></tr>
+      <% }) %>
+    </table>
+  <% } else { %>
+    <h1>Payslips</h1>
+    <p class="dim">No payslips on file for employee #<%= target %>.</p>
+  <% } %>
+</section>
+
+<%- include('../partials/corp-foot') %>

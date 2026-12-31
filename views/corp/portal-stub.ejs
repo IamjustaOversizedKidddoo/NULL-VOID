@@ -1,0 +1,21 @@
+<%- include('../partials/corp-head', { pageTitle: portal.title }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker"><%= portal.key.toUpperCase() %> PORTAL</p>
+  <h1><%= portal.title %></h1>
+  <p class="dim">Signed in as <%= cu.name %><% if (cu.role) { %> (<%= cu.role %>)<% } %>.</p>
+
+  <div class="stat-row">
+    <% stats.forEach(function (s) { %>
+      <div class="stat-box"><span class="sn"><%= s[1] %></span><span class="sl"><%= s[0] %></span></div>
+    <% }) %>
+  </div>
+
+  <h2 class="corp-h2">Coming to this portal</h2>
+  <ul class="soon-list">
+    <% soon.forEach(function (item) { %><li><%= item %></li><% }) %>
+  </ul>
+  <p class="dim">This portal is live and authenticated. Its full feature set is rolling out in a later release.</p>
+</section>
+
+<%- include('../partials/corp-foot') %>

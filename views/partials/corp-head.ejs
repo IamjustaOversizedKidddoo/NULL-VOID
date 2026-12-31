@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof pageTitle !== 'undefined' ? pageTitle + ' · ' : '' %>NULL//VOID Corp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="corp">
+  <header class="corp-nav">
+    <a class="corp-logo" href="/company">NULL<span>//</span>VOID <small>CORP</small></a>
+    <nav>
+      <% if (portal && cu) { %>
+        <% if (portal.key === 'emp') { %>
+          <a href="/employee">Home</a>
+          <a href="/employee/directory">Directory</a>
+          <a href="/employee/payslips">Payslips</a>
+          <a href="/employee/me">My profile</a>
+        <% } else { %>
+          <a href="<%= portal.home %>">Dashboard</a>
+        <% } %>
+        <span class="corp-who"><%= cu.name %></span>
+        <a class="corp-signout" href="<%= portal.path %>/logout">Sign out</a>
+      <% } else { %>
+        <a href="/company">Company</a>
+        <a href="/employee/login">Employees</a>
+        <a href="/hr/login">HR</a>
+        <a href="/clients/login">Clients</a>
+        <a href="/console/login">Console</a>
+      <% } %>
+    </nav>
+  </header>
+  <main class="corp-main">

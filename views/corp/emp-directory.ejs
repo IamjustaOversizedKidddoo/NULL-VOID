@@ -1,0 +1,29 @@
+<%- include('../partials/corp-head', { pageTitle: 'Directory' }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">STAFF DIRECTORY</p>
+  <h1>People</h1>
+  <form method="get" action="/employee/directory" class="dir-search">
+    <input name="q" value="<%= q %>" placeholder="Search by name, title or department">
+    <button class="corp-btn" type="submit">Search</button>
+  </form>
+
+  <% const scan = (rows || []).map(function (r) { return [r.name, r.title, r.dept].join(' '); }).join('\n'); %>
+  <%- include('../partials/capture', { text: scan }) %>
+
+  <% if (dberr) { %><div class="auth-error">Search error: <%= dberr %></div><% } %>
+
+  <% if (rows && rows.length) { %>
+    <table class="corp-tbl">
+      <tr><th>Name</th><th>Title</th><th>Department</th></tr>
+      <% rows.forEach(function (r) { %>
+        <tr><td><%= r.name %></td><td><%= r.title %></td><td><%= r.dept %></td></tr>
+      <% }) %>
+    </table>
+    <p class="dim"><%= rows.length %> result<%= rows.length === 1 ? '' : 's' %>.</p>
+  <% } else if (q && !dberr) { %>
+    <p class="dim">No one matches "<%= q %>".</p>
+  <% } %>
+</section>
+
+<%- include('../partials/corp-foot') %>

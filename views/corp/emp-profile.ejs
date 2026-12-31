@@ -1,0 +1,20 @@
+<%- include('../partials/corp-head', { pageTitle: 'My profile' }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">MY PROFILE</p>
+  <% if (me) { %>
+    <h1><%= me.name %></h1>
+    <div class="kv-card">
+      <div><span>Username</span><b><%= me.username %></b></div>
+      <div><span>Title</span><b><%= me.title %></b></div>
+      <div><span>Department</span><b><%= me.dept %></b></div>
+      <div><span>Manager</span><b><%= me.manager || '—' %></b></div>
+      <div><span>Role</span><b><%= me.role %></b></div>
+    </div>
+    <p class="dim">To change your details, contact People &amp; Culture. Salary and tax records are held by HR and Finance.</p>
+  <% } else { %>
+    <h1>Profile unavailable</h1>
+  <% } %>
+</section>
+
+<%- include('../partials/corp-foot') %>
