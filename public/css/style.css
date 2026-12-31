@@ -323,9 +323,9 @@ input:focus, textarea:focus, select:focus { border-color: var(--ink); box-shadow
 
 /* =========================================================
    NULL//VOID CORP — the realistic company layer (/company + portals).
-   Clean corporate chrome; reuses the capture (.poem/.voila/.flagbox) styles.
+   Company layer sits on the SAME base theme, backdrop and chrome as the lab
+   (see corp-head/corp-foot). These are only the extra content pieces.
    ========================================================= */
-body.corp { background: #fff; background-image: none; }
 .corp-nav { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px clamp(18px, 5vw, 64px); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); z-index: 50; }
 .corp-logo { font: 400 20px var(--display); color: var(--ink); text-decoration: none; letter-spacing: -.01em; }
 .corp-logo span { color: var(--c1); }
