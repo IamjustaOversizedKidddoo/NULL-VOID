@@ -1,0 +1,16 @@
+<%- include('../partials/corp-head', { pageTitle: 'Account' }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">ACCOUNT</p>
+  <h1><%= me.org %></h1>
+  <p class="dim">Plan: <strong><%= me.plan %></strong> · account id <%= me.id %></p>
+
+  <div class="auth-box" style="max-width:620px">
+    <h2>API credentials</h2>
+    <p class="dim">Use this key to authenticate to the NULL//VOID API.</p>
+    <pre class="letter"><%= me.api_key %></pre>
+    <p class="dim auth-help">Programmatic lookup: <code>GET /clients/api/account?org=<%= me.id %></code> returns your account record as JSON.</p>
+  </div>
+</section>
+
+<%- include('../partials/corp-foot') %>

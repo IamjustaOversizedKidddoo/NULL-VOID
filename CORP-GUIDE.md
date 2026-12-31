@@ -54,9 +54,26 @@ A public job-application form lives at `/careers` (no login) — the attacker's 
 7. **Cover letter — stored XSS (applicant → HR).** A cover letter submitted at `/careers` is
    rendered unescaped when HR reviews the candidate at `/hr/applicants/:id`.
 
+## Phase 3 findings (Customer portal)
+Sign in at `/clients/login` — e.g. `acme` / `acme-portal-1` (also `globex` / `globex2025`,
+`initech` / `initech!pass`). The `umbrella` premium org has no password; it only surfaces
+through the API-key IDOR below.
+
+8.  **Support tickets — BOLA / IDOR.** `/clients/tickets/:id` fetches by id with no owner
+    check. Bump the id past your own tickets to read another org's — including the internal
+    NULL//VOID ops ticket that holds the flag.
+9.  **Support tickets — stored XSS.** A ticket description is rendered unescaped at
+    `/clients/tickets/:id`. Open a ticket whose body is `<svg onload=...>` and it executes.
+10. **Invoices — business logic.** `POST /clients/invoices/:id/pay` trusts the posted
+    `amount`. Pay `0` or a negative amount: the invoice still clears and the difference is
+    booked as account credit.
+11. **License downloads — path traversal / LFI.** `/clients/downloads?file=` joins the name
+    onto the license folder without sanitizing. `file=../license_secret.txt` escapes it and
+    reads the signing secret.
+12. **Account API — IDOR.** `GET /clients/api/account?org=<id>` returns any org's record —
+    API key and secret included. Enumerate ids to reach the premium org's master secret.
+
 ## Roadmap (next phases)
-- **Phase 3 — Customer portal:** tickets (stored XSS, BOLA), invoices (business logic),
-  license downloads (traversal/LFI), API keys (broken auth).
 - **Phase 4 — Platform console + API:** user/role management (privilege escalation), feature
   flags, JWT/`kid`/`alg` attacks on the SSO cookie, SSRF to cloud metadata.
 - **Phase 5 — AWS packaging:** Postgres option, env-based secrets, an IP/login access gate so

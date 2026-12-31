@@ -55,12 +55,16 @@ function peopleSeed(F) {
   ];
 }
 
-// customers for the client portal (Phase 1 seeds them; portal deepens in a later phase)
-const CUSTOMERS = [
-  { u: 'acme',      p: 'acme-portal-1', org: 'Acme Robotics',       contact: 'procurement@acme.example' },
-  { u: 'globex',    p: 'globex2025',    org: 'Globex Financial',    contact: 'it@globex.example' },
-  { u: 'initech',   p: 'initech!pass',  org: 'Initech Systems',     contact: 'ops@initech.example' },
-];
+// customers for the client portal. `secret` on the premium org carries flag #212 (API-key IDOR);
+// `umbrella` has no usable login (password null) — it only surfaces through the IDOR.
+function customersSeed(F) {
+  return [
+    { u: 'acme',    p: 'acme-portal-1', org: 'Acme Robotics',    contact: 'procurement@acme.example', key: 'nvk_live_acme_7f3a91', plan: 'standard', secret: 'Acme renewal notes.' },
+    { u: 'globex',  p: 'globex2025',    org: 'Globex Financial', contact: 'it@globex.example',        key: 'nvk_live_globex_22c8', plan: 'standard', secret: 'Globex SSO rollout pending.' },
+    { u: 'initech', p: 'initech!pass',  org: 'Initech Systems',  contact: 'ops@initech.example',      key: 'nvk_live_initech_90ab', plan: 'standard', secret: 'Initech printer still broken.' },
+    { u: 'umbrella', p: null,           org: 'Umbrella Corp (PREMIUM)', contact: 'security@umbrella.example', key: 'nvk_live_umbrella_PREMIUM', plan: 'enterprise', secret: `Premium master API secret: ${F(212)}` },
+  ];
+}
 
 // admin console operator (separate from exec staff logins)
 const ADMINS = [
@@ -81,7 +85,15 @@ function seedCorp(db, F) {
       employee_id INTEGER, period TEXT, gross INTEGER, net INTEGER, memo TEXT
     );
     CREATE TABLE IF NOT EXISTS corp_customers (
-      id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, password TEXT, org TEXT, contact TEXT
+      id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, password TEXT, org TEXT, contact TEXT,
+      api_key TEXT, plan TEXT DEFAULT 'standard', secret TEXT
+    );
+    CREATE TABLE IF NOT EXISTS corp_tickets (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, org_id INTEGER, subject TEXT, body TEXT,
+      status TEXT DEFAULT 'open', created TEXT DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS corp_invoices (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, org_id INTEGER, number TEXT, amount_due INTEGER, status TEXT DEFAULT 'due'
     );
     CREATE TABLE IF NOT EXISTS corp_admins (
       id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, password TEXT, name TEXT
@@ -94,6 +106,9 @@ function seedCorp(db, F) {
   // migrations for DBs seeded by Phase 1 (columns the HR edit form will under-protect)
   ['clearance TEXT DEFAULT \'standard\'', 'can_see_comp INTEGER DEFAULT 0'].forEach((col) => {
     try { db.exec(`ALTER TABLE corp_employees ADD COLUMN ${col}`); } catch (e) { /* already there */ }
+  });
+  ['api_key TEXT', 'plan TEXT DEFAULT \'standard\'', 'secret TEXT'].forEach((col) => {
+    try { db.exec(`ALTER TABLE corp_customers ADD COLUMN ${col}`); } catch (e) { /* already there */ }
   });
   // applicant tracking seed (independent of the employee seed below)
   if (db.prepare('SELECT COUNT(*) AS n FROM corp_applicants').get().n === 0) {
@@ -131,8 +146,23 @@ function seedCorp(db, F) {
     insPay.run(idByUser[e.u], '2077-11', gross, net, memoNov);
   });
 
-  const insCust = db.prepare('INSERT INTO corp_customers (username, password, org, contact) VALUES (?,?,?,?)');
-  CUSTOMERS.forEach((c) => insCust.run(c.u, c.p, c.org, c.contact));
+  const insCust = db.prepare('INSERT INTO corp_customers (username, password, org, contact, api_key, plan, secret) VALUES (?,?,?,?,?,?,?)');
+  const custId = {};
+  customersSeed(F).forEach((c) => { const info = insCust.run(c.u, c.p, c.org, c.contact, c.key, c.plan, c.secret); custId[c.u] = Number(info.lastInsertRowid); });
+
+  // support tickets — each org sees its own; one INTERNAL ticket (org_id 0) is the BOLA prize (#208)
+  const insTk = db.prepare('INSERT INTO corp_tickets (org_id, subject, body, status) VALUES (?,?,?,?)');
+  insTk.run(custId.acme, 'VPN disconnects nightly', 'Our site-to-site tunnel drops around 02:00. Logs attached.', 'open');
+  insTk.run(custId.acme, 'Add two seats', 'Please provision two more analyst seats for Q1.', 'closed');
+  insTk.run(custId.globex, 'SSO metadata update', 'We rotated our SAML cert; please update the metadata.', 'open');
+  insTk.run(custId.initech, 'Invoice query', 'Can we switch to annual billing?', 'open');
+  insTk.run(0, '[INTERNAL] NULL//VOID ops — do not expose', `Reminder: the staging master key must be rotated. Token on file: ${F(208)}`, 'open');
+
+  // invoices — one per org, "due" so the pay flow (#210) is reachable
+  const insInv = db.prepare('INSERT INTO corp_invoices (org_id, number, amount_due, status) VALUES (?,?,?,?)');
+  insInv.run(custId.acme, 'INV-2077-0414', 12000, 'due');
+  insInv.run(custId.globex, 'INV-2077-0415', 48000, 'due');
+  insInv.run(custId.initech, 'INV-2077-0416', 6000, 'due');
 
   const insAdmin = db.prepare('INSERT INTO corp_admins (username, password, name) VALUES (?,?,?)');
   ADMINS.forEach((a) => insAdmin.run(a.u, a.p, a.name));

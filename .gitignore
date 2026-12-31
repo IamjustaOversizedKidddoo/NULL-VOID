@@ -3,3 +3,5 @@ data
 uploads
 cmdi_flag.txt
 corp/hr_classified.txt
+corp/licenses/
+corp/license_secret.txt

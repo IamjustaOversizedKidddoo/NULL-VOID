@@ -1,0 +1,22 @@
+<%- include('../partials/corp-head', { pageTitle: 'Client portal' }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">CUSTOMER PORTAL</p>
+  <h1><%= cu.org %></h1>
+  <p class="dim">Signed in as <%= cu.name %>.</p>
+
+  <div class="stat-row">
+    <div class="stat-box"><span class="sn"><%= tickets %></span><span class="sl">Support tickets</span></div>
+    <div class="stat-box"><span class="sn"><%= dueN %></span><span class="sl">Invoices due</span></div>
+    <div class="stat-box"><span class="sn">4</span><span class="sl">Products licensed</span></div>
+  </div>
+
+  <div class="tile-grid">
+    <a class="tile" href="/clients/tickets"><h3>Support tickets</h3><p>Open, track and reply to tickets.</p></a>
+    <a class="tile" href="/clients/invoices"><h3>Invoices &amp; billing</h3><p>View and pay outstanding invoices.</p></a>
+    <a class="tile" href="/clients/downloads"><h3>License downloads</h3><p>Download your entitlement files.</p></a>
+    <a class="tile" href="/clients/account"><h3>Account &amp; API keys</h3><p>Your plan and API credentials.</p></a>
+  </div>
+</section>
+
+<%- include('../partials/corp-foot') %>

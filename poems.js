@@ -468,6 +468,26 @@ Or interns run the payroll hall.`,
 It fired when HR looked again.
 Escape your output, every time,
 Or a cover letter turns to crime.`,
+  208: `Your ticket? Yours. But bump the id,
+And read whatever the next firm hid.
+Check who owns the thing you seek,
+Or every inbox starts to leak.`,
+  209: `You raised a ticket, calm and neat,
+With a script tucked in the seat.
+The agent opened, down they went:
+Escape the help, or help is spent.`,
+  210: `The invoice asked for what you'd pay,
+You answered "minus one" that day.
+Price it server-side, not here,
+Or customers checkout into the clear.`,
+  211: `A download link, a wandering dot,
+It left the folder, read the lot.
+Resolve the path, then serve the file,
+Or every secret's yours a while.`,
+  212: `One key was yours, the rest were too,
+The org id was all it knew.
+Bind the owner to the call,
+Or hand your tenants' keys to all.`,
 };
 
 // Flag id -> array of four lines (null if there is no poem for it).

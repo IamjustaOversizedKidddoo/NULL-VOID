@@ -24,6 +24,12 @@
           <a href="/hr/employees">Employees</a>
           <a href="/hr/payroll">Payroll</a>
           <a href="/hr/applicants">Applicants</a>
+        <% } else if (portal.key === 'cli') { %>
+          <a href="/clients">Dashboard</a>
+          <a href="/clients/tickets">Tickets</a>
+          <a href="/clients/invoices">Invoices</a>
+          <a href="/clients/downloads">Downloads</a>
+          <a href="/clients/account">Account</a>
         <% } else { %>
           <a href="<%= portal.home %>">Dashboard</a>
         <% } %>

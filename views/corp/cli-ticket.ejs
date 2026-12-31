@@ -1,0 +1,17 @@
+<%- include('../partials/corp-head', { pageTitle: 'Ticket #' + t.id }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">TICKET #<%= t.id %> · <%= t.status %></p>
+  <h1><%= t.subject %></h1>
+
+  <% if (cap) { %><%- include('../partials/capture', { text: cap }) %><% } %>
+
+  <h2 class="corp-h2">Description</h2>
+  <div class="letter">
+    <% if (secure) { %><%= t.body %><% } else { %><%- t.body %><% } %>
+  </div>
+
+  <p style="margin-top:18px"><a class="corp-btn ghost" href="/clients/tickets">← All tickets</a></p>
+</section>
+
+<%- include('../partials/corp-foot') %>

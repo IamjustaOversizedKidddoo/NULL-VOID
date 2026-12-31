@@ -11,4 +11,10 @@ module.exports = [
   { id: 205, name: 'Resume import reads the disk',     category: 'XXE (XML import)',                     flag: 'NEON{c0rp_hr_xx3_f1l3_r34d}' },
   { id: 206, name: 'Promote yourself to payroll',      category: 'Mass assignment -> privilege',         flag: 'NEON{c0rp_m4ss_4ss1gn_c0mp}' },
   { id: 207, name: 'Cover letter runs in HR',          category: 'Stored XSS (applicant -> reviewer)',   flag: 'NEON{c0rp_st0r3d_xss_1n_hr}' },
+  // --- Phase 3: Customer portal ---
+  { id: 208, name: 'Read any ticket you like',          category: 'BOLA / IDOR (support tickets)',        flag: 'NEON{c0rp_t1ck3t_b0l4_r34d}' },
+  { id: 209, name: 'A ticket that runs on open',        category: 'Stored XSS (support ticket)',          flag: 'NEON{c0rp_t1ck3t_st0r3d_xss}' },
+  { id: 210, name: 'Pay nothing, owe nothing',          category: 'Business logic (invoice tampering)',   flag: 'NEON{c0rp_1nv01c3_l0g1c_byp4ss}' },
+  { id: 211, name: 'Downloads that wander off',         category: 'Path traversal / LFI (license files)', flag: 'NEON{c0rp_l1c3ns3_tr4v3rs4l}' },
+  { id: 212, name: "Someone else's API keys",           category: 'IDOR (broken object auth, API keys)',  flag: 'NEON{c0rp_4p1k3y_1d0r_l34k}' },
 ];

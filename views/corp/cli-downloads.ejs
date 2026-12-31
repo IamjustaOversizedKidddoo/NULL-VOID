@@ -1,0 +1,21 @@
+<%- include('../partials/corp-head', { pageTitle: 'License downloads' }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">LICENSES</p>
+  <h1>Downloads</h1>
+  <p class="dim">Your entitlement files. Click to preview the contents.</p>
+
+  <ul class="dl-list">
+    <% files.forEach(function (f) { %>
+      <li><a href="/clients/downloads?file=<%= encodeURIComponent(f) %>"><%= f %></a></li>
+    <% }) %>
+  </ul>
+
+  <% if (name) { %>
+    <%- include('../partials/capture', { text: content }) %>
+    <h2 class="corp-h2"><%= name %></h2>
+    <pre class="letter"><%= content %></pre>
+  <% } %>
+</section>
+
+<%- include('../partials/corp-foot') %>

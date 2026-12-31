@@ -1,0 +1,25 @@
+<%- include('../partials/corp-head', { pageTitle: 'Support tickets' }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">SUPPORT</p>
+  <h1>Your tickets</h1>
+  <% if (typeof notice !== 'undefined' && notice) { %><p class="dim"><%= notice %></p><% } %>
+
+  <table class="corp-tbl">
+    <tr><th>#</th><th>Subject</th><th>Status</th><th>Opened</th></tr>
+    <% rows.forEach(function (r) { %>
+      <tr><td><%= r.id %></td><td><a href="/clients/tickets/<%= r.id %>"><%= r.subject %></a></td><td><%= r.status %></td><td><%= r.created %></td></tr>
+    <% }) %>
+  </table>
+
+  <div class="auth-box" style="max-width:620px;margin-top:24px">
+    <h2>Open a ticket</h2>
+    <form method="post" action="/clients/tickets" class="auth-form">
+      <label>Subject<input name="subject" required></label>
+      <label>Description<textarea name="body" rows="4"></textarea></label>
+      <button class="corp-btn" type="submit">Submit ticket</button>
+    </form>
+  </div>
+</section>
+
+<%- include('../partials/corp-foot') %>

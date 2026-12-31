@@ -1,0 +1,32 @@
+<%- include('../partials/corp-head', { pageTitle: 'Invoices' }) %>
+
+<section class="corp-page">
+  <p class="corp-kicker">BILLING</p>
+  <h1>Invoices</h1>
+
+  <% if (typeof paid !== 'undefined' && paid) { %>
+    <% if (leak) { %><%- include('../partials/capture', { text: leak }) %><% } %>
+    <p class="dim"><%= paid %></p>
+  <% } %>
+
+  <table class="corp-tbl">
+    <tr><th>Invoice</th><th>Amount due</th><th>Status</th><th></th></tr>
+    <% rows.forEach(function (r) { %>
+      <tr>
+        <td><%= r.number %></td>
+        <td>$<%= (r.amount_due || 0).toLocaleString() %></td>
+        <td><%= r.status %></td>
+        <td>
+          <% if (r.status === 'due') { %>
+            <form method="post" action="/clients/invoices/<%= r.id %>/pay" style="display:flex;gap:8px;align-items:center">
+              <input name="amount" value="<%= r.amount_due %>" style="width:120px">
+              <button class="corp-btn" type="submit">Pay</button>
+            </form>
+          <% } else { %>—<% } %>
+        </td>
+      </tr>
+    <% }) %>
+  </table>
+</section>
+
+<%- include('../partials/corp-foot') %>

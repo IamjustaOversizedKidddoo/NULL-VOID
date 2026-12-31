@@ -401,3 +401,5 @@ body.corp { background: #fff; background-image: none; }
 pre.letter { font-family: var(--mono); font-size: 13px; }
 .corp-page select { font: 15px var(--mono); padding: 11px 14px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff; }
 .corp-page textarea { font: 14px var(--mono); padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 9px; resize: vertical; }
+.dl-list { list-style: none; padding: 0; margin: 14px 0; }
+.dl-list li { padding: 10px 0; border-bottom: 1px solid var(--line-2); font-family: var(--mono); }

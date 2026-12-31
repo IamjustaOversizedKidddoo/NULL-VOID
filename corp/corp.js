@@ -63,6 +63,17 @@ function mountCorp(app, ctx) {
   try { fs.mkdirSync(resumeDir, { recursive: true }); } catch (e) {}
   const upload = multer({ dest: resumeDir, limits: { fileSize: 1 << 20 } });
 
+  // License downloads (#211). Files live in corp/licenses/; the secret sits one level
+  // above, reachable only by traversing out of that folder.
+  const licenseDir = path.join(baseDir, 'corp', 'licenses');
+  try {
+    fs.mkdirSync(licenseDir, { recursive: true });
+    fs.writeFileSync(path.join(licenseDir, 'README.txt'), 'NULL//VOID product licenses. Download your entitlement files below.\n');
+    fs.writeFileSync(path.join(licenseDir, 'nullvoid-scanner.lic'), 'PRODUCT=NULLVOID-SCANNER\nSEATS=25\nKEY=NVS-2077-ACME-0001\n');
+    fs.writeFileSync(path.join(licenseDir, 'nullvoid-edr.lic'), 'PRODUCT=NULLVOID-EDR\nSEATS=500\nKEY=NVE-2077-ACME-0007\n');
+    fs.writeFileSync(path.join(baseDir, 'corp', 'license_secret.txt'), `NULL//VOID license signing material — DO NOT DISTRIBUTE.\nMaster signing token: ${flag(211)}\n`);
+  } catch (e) {}
+
   // ---- tiny signed session (base64url JSON + HMAC), one cookie per portal ----
   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
   const mac = (s) => crypto.createHmac('sha256', SECRET).update(s).digest('base64url');
@@ -291,10 +302,92 @@ function mountCorp(app, ctx) {
     const parsed = xml ? (SECURE ? '[import hardened: external entities are not resolved]' : expandEntities(xml, baseDir)) : '';
     render(res, 'hr-import', { portal: PORTAL.hr, cu: req.cu, xml, parsed });
   });
-  app.get('/clients', needPortal(PORTAL.cli), (req, res) => {
-    render(res, 'portal-stub', { portal: PORTAL.cli, cu: req.cu, stats: [['Open tickets', 3], ['Invoices due', 1], ['Products licensed', 4]],
-      soon: ['Support tickets & attachments', 'Invoices & billing', 'License downloads', 'Account & API keys'] });
+  // ============================== CUSTOMER PORTAL ==============================
+  const cli = needPortal(PORTAL.cli);
+
+  app.get('/clients', cli, (req, res) => {
+    const org = req.cu.id;
+    const tickets = db.prepare('SELECT COUNT(*) AS n FROM corp_tickets WHERE org_id = ?').get(org).n;
+    const dueN = db.prepare("SELECT COUNT(*) AS n FROM corp_invoices WHERE org_id = ? AND status = 'due'").get(org).n;
+    render(res, 'cli-dashboard', { portal: PORTAL.cli, cu: req.cu, tickets, dueN });
   });
+
+  app.get('/clients/tickets', cli, (req, res) => {
+    const rows = db.prepare('SELECT id, subject, status, created FROM corp_tickets WHERE org_id = ? ORDER BY id DESC').all(req.cu.id);
+    render(res, 'cli-tickets', { portal: PORTAL.cli, cu: req.cu, rows });
+  });
+
+  app.post('/clients/tickets', cli, (req, res) => {
+    const subject = String(req.body.subject || '').slice(0, 160) || '(no subject)';
+    const body = String(req.body.body || '').slice(0, 4000); // stored verbatim -> see #209
+    const info = db.prepare("INSERT INTO corp_tickets (org_id, subject, body, status) VALUES (?,?,?,'open')").run(req.cu.id, subject, body);
+    res.redirect(`/clients/tickets/${Number(info.lastInsertRowid)}`);
+  });
+
+  // VULN #208 (BOLA): fetch by id with no owner check -> read any org's ticket, incl the
+  // internal one that carries the flag. VULN #209: body rendered unescaped in the view.
+  app.get('/clients/tickets/:id', cli, (req, res) => {
+    const t = SECURE
+      ? db.prepare('SELECT * FROM corp_tickets WHERE id = ? AND org_id = ?').get(Number(req.params.id), req.cu.id)
+      : db.prepare('SELECT * FROM corp_tickets WHERE id = ?').get(Number(req.params.id));
+    if (!t) return res.status(SECURE ? 403 : 404).render(path.posix.join('corp', 'cli-tickets'),
+      { portal: PORTAL.cli, cu: req.cu, rows: [], notice: 'Ticket not found or not yours.' });
+    const live = !SECURE && XSS_RE.test(t.body || '');
+    const cap = (t.body || '') + (live ? '\n' + flag(209) : ''); // #208 flag sits in the body itself
+    render(res, 'cli-ticket', { portal: PORTAL.cli, cu: req.cu, t, live, cap });
+  });
+
+  app.get('/clients/invoices', cli, (req, res) => {
+    const rows = db.prepare('SELECT id, number, amount_due, status FROM corp_invoices WHERE org_id = ? ORDER BY id DESC').all(req.cu.id);
+    render(res, 'cli-invoices', { portal: PORTAL.cli, cu: req.cu, rows, paid: null, leak: null });
+  });
+
+  // VULN #210 (business logic): the pay flow trusts a client-supplied amount. Pay zero or a
+  // negative amount and the invoice still clears, booking the difference as account credit.
+  app.post('/clients/invoices/:id/pay', cli, (req, res) => {
+    const inv = db.prepare('SELECT * FROM corp_invoices WHERE id = ? AND org_id = ?').get(Number(req.params.id), req.cu.id);
+    if (!inv) return res.redirect('/clients/invoices');
+    let leak = null, note;
+    if (SECURE) {
+      db.prepare("UPDATE corp_invoices SET status = 'paid' WHERE id = ?").run(inv.id);
+      note = `Charged $${inv.amount_due.toLocaleString()} as billed.`;
+    } else {
+      const amount = Number(req.body.amount);
+      db.prepare("UPDATE corp_invoices SET status = 'paid' WHERE id = ?").run(inv.id);
+      if (!Number.isFinite(amount) || amount <= 0) { leak = flag(210); note = `Marked paid. Account credited $${(inv.amount_due - (amount || 0)).toLocaleString()}.`; }
+      else note = `Charged $${amount.toLocaleString()}.`;
+    }
+    const rows = db.prepare('SELECT id, number, amount_due, status FROM corp_invoices WHERE org_id = ? ORDER BY id DESC').all(req.cu.id);
+    render(res, 'cli-invoices', { portal: PORTAL.cli, cu: req.cu, rows, paid: note, leak });
+  });
+
+  // VULN #211 (path traversal / LFI): the file name is joined onto the license dir without
+  // sanitizing, so ../ escapes it and reads the signing secret one level up.
+  app.get('/clients/downloads', cli, (req, res) => {
+    const files = fs.readdirSync(licenseDir).filter((f) => !f.startsWith('.'));
+    const file = String(req.query.file || '');
+    let content = null, name = null;
+    if (file) {
+      const target = SECURE ? path.join(licenseDir, path.basename(file)) : path.join(licenseDir, file);
+      try { content = fs.readFileSync(target, 'utf8'); name = file; } catch (e) { content = `Could not read "${file}".`; name = file; }
+    }
+    render(res, 'cli-downloads', { portal: PORTAL.cli, cu: req.cu, files, name, content });
+  });
+
+  app.get('/clients/account', cli, (req, res) => {
+    const me = db.prepare('SELECT id, org, plan, api_key FROM corp_customers WHERE id = ?').get(req.cu.id);
+    render(res, 'cli-account', { portal: PORTAL.cli, cu: req.cu, me });
+  });
+
+  // VULN #212 (IDOR / broken object auth): returns any org's record by id, API key and secret
+  // included. In SECURE mode the org parameter is ignored and only your own record comes back.
+  app.get('/clients/api/account', cli, (req, res) => {
+    const id = SECURE ? req.cu.id : Number(req.query.org || req.cu.id);
+    const r = db.prepare('SELECT id, org, plan, api_key, secret FROM corp_customers WHERE id = ?').get(id);
+    if (!r) return res.status(404).json({ error: 'no such account' });
+    res.json(r);
+  });
+
   app.get('/console', needPortal(PORTAL.con), (req, res) => {
     render(res, 'portal-stub', { portal: PORTAL.con, cu: req.cu, stats: [['Users', db.prepare('SELECT COUNT(*) AS n FROM corp_employees').get().n], ['Services', 2], ['Feature flags', 9]],
       soon: ['User & role management', 'Feature flags & settings', 'Audit log viewer', 'Service tokens & secrets'] });
